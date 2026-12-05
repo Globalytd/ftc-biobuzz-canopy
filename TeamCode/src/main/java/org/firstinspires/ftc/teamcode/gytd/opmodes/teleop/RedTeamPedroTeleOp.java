@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.LauncherSpeedControl;
+import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.AssistTriggerControls;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.ShootingSide;
 import org.firstinspires.ftc.teamcode.gytd.pathing.PedroAutomationAssist;
 import org.firstinspires.ftc.teamcode.gytd.pathing.PathingConfig;
@@ -16,16 +17,13 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
 
 /**
  * RED team Pedro assist TeleOp.
- *
  * All of the Pedro follower/route/state-machine logic now lives in the reusable
  * {@link PedroAutomationAssist} class. This OpMode only wires up gamepad buttons, drive, and the
  * launcher/intake mechanisms around it - making it easy to reuse the same assist behavior in other
  * field-centric TeleOps.
- *
  * NOTE (2026-11-08): there is no magazine/indexer anymore - the team switched to a passive
  * gravity-fed chute from intake straight to the launcher wheel, so there is no "load"/"feed
  * one"/"reverse magazine" step.
- *
  * NOTE (2026-11-08, later same day): intake/launcher moved from gamepad2 bumpers to gamepad2
  * joysticks - pushing the left stick forward/back runs intake forward/reverse, and pushing the
  * right stick forward spins up the launcher. This reads more naturally to drivers than holding a
@@ -45,6 +43,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
     private LauncherSubsystem launcher;
     private PedroAutomationAssist assist;
     private final LauncherSpeedControl launcherSpeedControl = new LauncherSpeedControl();
+    private final AssistTriggerControls triggerControls = new AssistTriggerControls();
 
     private boolean pendingShotRequest = false;
     private boolean lastShootButton = false;
@@ -53,8 +52,6 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
     private boolean lastDecreaseVelocityButton = false;
     private boolean lastIncreaseVelocityButton = false;
 
-    private boolean lastLoadingSideAssist = false;
-    private boolean lastGardenSideAssist = false;
     private boolean lastCancel = false;
 
     @Override
@@ -63,7 +60,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
 
         while (!isStarted() && !isStopRequested()) {
             telemetry.addLine("RED team Pedro ready");
-            telemetry.addLine("A = loading-side assist, B = garden-side assist, X = cancel");
+            telemetry.addLine("Triggers: loading/garden assist; hold both = brakes; X = cancel");
             telemetry.addLine("Left stick = drive, right stick = rotate");
             telemetry.addLine("Gamepad 2 bumpers: launcher speed -/+");
             telemetry.addData("Pedro backend", PathingConfig.getActiveBackendName());
@@ -94,9 +91,14 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
 
         waitForStart();
 
+        try {
         while (opModeIsActive()) {
-            assist.update(getRuntime());
             updateAssistButtons();
+            if (drive.areBrakesEngaged()) {
+                assist.getFollower().localizer.update();
+            } else {
+                assist.update(getRuntime());
+            }
             updateLauncherControls();
             updateIntakeControls();
             updateManualDrive();
@@ -119,6 +121,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
             telemetry.addData("Shooting Allowed", assist.isShootingAllowed());
             telemetry.addData("Shot Pause Reason", assist.isPausedForPoseRecovery() ? "Re-centering at shoot pose" : "none");
             telemetry.addData("Drive backend", drive.getBackendName());
+            telemetry.addData("Brakes", drive.areBrakesEngaged() ? "engaged" : "released");
             telemetry.addData("Speed scale", drive.getSpeedScale());
             telemetry.addData("Launcher", launcher.getStatus());
             telemetry.addData("Launcher Velocity", "%.2f / %.2f", launcher.getVelocity(), launcher.getTargetVelocity());
@@ -137,41 +140,54 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
             idle();
         }
 
-        robot.shutdown();
+        } finally {
+            robot.shutdown();
+        }
     }
 
     private void updateAssistButtons() {
-        boolean loadingSideLaunchPressed = gamepad1.left_trigger_pressed && !lastLoadingSideAssist;
-        boolean gardenSideLaunchPressed = gamepad1.right_trigger_pressed && !lastGardenSideAssist;
+        AssistTriggerControls.Action action = triggerControls.update(gamepad1.left_trigger_pressed,
+                gamepad1.right_trigger_pressed, getRuntime());
         boolean cancelPressed = gamepad1.x && !lastCancel;
         boolean resetHomePressed = gamepad1.y;
 
-        if (loadingSideLaunchPressed && !assist.isActive()) {
+        if (action == AssistTriggerControls.Action.BRAKE) {
+            if (!drive.areBrakesEngaged()) {
+                stopLaunchingMechanisms();
+                assist.cancel();
+                drive.engageBrakes();
+            }
+        } else {
+            drive.releaseBrakes();
+        }
+
+        if (action == AssistTriggerControls.Action.LOADING && !assist.isActive() && !cancelPressed) {
             assist.start(ShootingSide.LOADING_SIDE);
         }
 
-        if (gardenSideLaunchPressed && !assist.isActive()) {
+        if (action == AssistTriggerControls.Action.GARDEN && !assist.isActive() && !cancelPressed) {
             assist.start(ShootingSide.GARDEN_SIDE);
         }
 
         if (cancelPressed) {
+            triggerControls.cancelPending();
             stopLaunchingMechanisms();
-            assist.cancel();
-            drive.stop();
+            if (!drive.areBrakesEngaged()) {
+                assist.cancel();
+                drive.stop();
+            }
         }
 
-        if (resetHomePressed && !assist.isActive()) {
+        if (resetHomePressed && !assist.isActive() && !drive.areBrakesEngaged()) {
             assist.resetToHomePose();
         }
 
-        lastLoadingSideAssist = gamepad1.left_trigger_pressed;
-        lastGardenSideAssist = gamepad1.right_trigger_pressed;
         lastCancel = gamepad1.x;
     }
 
     private void updateManualDrive() {
         // Driver control is active whenever the assist sequence is not following a path.
-        if (assist.isActive()) {
+        if (assist.isActive() || drive.areBrakesEngaged()) {
             return;
         }
 

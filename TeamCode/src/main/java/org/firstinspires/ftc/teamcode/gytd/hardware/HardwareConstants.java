@@ -22,6 +22,9 @@ public class HardwareConstants {
     // Control Hub IMU name in Robot Configuration
     public static final String IMU_NAME = "imu";
 
+    // Camera name in Robot Configuration.
+    public static final String WEBCAM_NAME = "Webcam1";
+
     // Shared Control Hub orientation on robot (single source of truth across the project).
     public static final RevHubOrientationOnRobot.LogoFacingDirection IMU_LOGO_FACING_DIRECTION =
             RevHubOrientationOnRobot.LogoFacingDirection.UP;

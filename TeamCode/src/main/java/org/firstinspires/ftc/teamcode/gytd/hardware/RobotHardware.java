@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class RobotHardware {
     private DcMotorEx intakeMotor;
     private DcMotorEx launchMotor;
     private IMU imu;
+    private WebcamName webcam;
     private List<LynxModule> lynxModules;
 
     public RobotHardware(HardwareMap hardwareMap) {
@@ -102,6 +104,14 @@ public class RobotHardware {
 
     public DcMotorEx getLaunchMotor() {
         return launchMotor;
+    }
+
+    /** Look up the camera on demand so OpModes that do not use vision need no webcam. */
+    public WebcamName getWebcam() {
+        if (webcam == null) {
+            webcam = hardwareMap.get(WebcamName.class, HardwareConstants.WEBCAM_NAME);
+        }
+        return webcam;
     }
 
     public double getHeadingRadians() {
