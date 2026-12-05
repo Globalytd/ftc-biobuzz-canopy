@@ -13,7 +13,6 @@ import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.revhub.localizers.TwoWheelConfig;
 import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
@@ -21,9 +20,7 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
 
 /**
  * Creates Pedro follower instances using shared, centralized drivetrain/localizer/controller defaults.
- *
  * Keep OpMode behavior in each OpMode, but keep robot identity and baseline tuning here.
- *
  * LOCALIZER SELECTION: {@link PedroTwoWheelLocalizerConstants#HAS_DEAD_WHEEL_PODS} controls which
  * localizer backs the follower:
  *  - {@code false} (no dead wheels yet): {@link MecanumEncoderIMULocalizer} - drive-motor encoders
@@ -67,7 +64,7 @@ public final class PedroFollowerFactory {
             c.coast.set(Controller.proportionalFeedforward(0.0));
             c.brake.set(Controller.proportionalFeedforward(0.0));
 
-            c.headingFeedback.set(Controller.proportional(0.015));
+            c.headingFeedback.set(Controller.proportional(0.40));
             c.headingBrakeCoefficients.set(Vector2D.cartesian(0.0, 0.0));
             c.linearBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
             c.quadraticBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
