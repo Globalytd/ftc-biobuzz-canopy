@@ -34,7 +34,7 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
  * @author Katriel Nakiberu
  * Last reviewed: 2026-11-22
  */
-@TeleOp(name = "Test: Pedro TwoWheel Telemetry Tuner", group = "Test")
+//@TeleOp(name = "Test: Pedro TwoWheel Telemetry Tuner", group = "Test")
 public class TestPedroTwoWheelTelemetryTuner extends LinearOpMode {
     private Robot robot;
     private DriveSubsystem drive;

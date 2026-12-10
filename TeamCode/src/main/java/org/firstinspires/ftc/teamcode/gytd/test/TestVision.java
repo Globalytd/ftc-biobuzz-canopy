@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.VisionSubsystem;
  * @author Katriel Nakiberu
  */
 
-@TeleOp(name = "Test: Vision", group = "Test")
+//@TeleOp(name = "Test: Vision", group = "Test")
 public class TestVision extends LinearOpMode {
     @Override
     public void runOpMode() {
