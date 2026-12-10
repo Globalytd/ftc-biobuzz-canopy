@@ -31,11 +31,6 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
  * @author Katriel Nakiberu
  */
 //@TeleOp(name = "RED team Pedro Linear motion", group = "TeleOp")
-/**
- * @author Daniel Musigire
- * @author Katriel Nakiberu
- */
-
 public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
     // Joystick push past this magnitude counts as a deliberate command, not stick drift/noise.
     private static final double GAMEPAD2_STICK_DEADZONE = 0.2;

@@ -10,16 +10,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.VisionSubsystem;
 
 /**
+ * Robot-centric manual drive TeleOp with intake and vision telemetry.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
 
 //@TeleOp(name = "Robot-Centric TeleOp", group = "TeleOp")
-/**
- * @author Daniel Musigire
- * @author Katriel Nakiberu
- */
-
 public class RobotCentricTeleOp extends LinearOpMode {
     private Robot robot;
     private DriveSubsystem drive;

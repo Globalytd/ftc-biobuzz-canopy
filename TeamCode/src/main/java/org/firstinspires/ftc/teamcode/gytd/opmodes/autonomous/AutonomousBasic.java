@@ -11,16 +11,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
 
 /**
+ * Basic encoder-driven autonomous test with a timed launcher sequence.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
 
 //@Autonomous(name = "Auto Basic", group = "AutoOp")
-/**
- * @author Daniel Musigire
- * @author Katriel Nakiberu
- */
-
 public class AutonomousBasic extends LinearOpMode {
     private static final double WHEEL_DIAMETER_INCHES = 3.78;
     private static final double TICKS_PER_MOTOR_REV = 537.7;

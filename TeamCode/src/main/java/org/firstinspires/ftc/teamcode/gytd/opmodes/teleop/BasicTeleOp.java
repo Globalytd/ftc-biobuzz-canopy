@@ -9,16 +9,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
 
 /**
+ * Basic robot-centric TeleOp for testing manual drive and intake control.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
 
 //@TeleOp(name = "Barebones TeleOp", group = "TeleOp")
-/**
- * @author Daniel Musigire
- * @author Katriel Nakiberu
- */
-
 public class BasicTeleOp extends LinearOpMode {
     private Robot robot;
     private DriveSubsystem drive;

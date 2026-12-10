@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.gytd.subsystems;
 
+/**
+ * Tracks delayed launcher-assist activation independently of hardware and OpMode logic.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
- * @author Daniel Musigire
- * @author Katriel Nakiberu
-/** Tracks the delayed assist independently of the OpMode loop and hardware. */
+ */
 final class LauncherAssistControl {
     enum Action { NONE, ACTIVATE, RESET }
 
