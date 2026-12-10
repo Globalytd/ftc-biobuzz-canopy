@@ -29,5 +29,12 @@ public final class LauncherConstants {
     // Amount the target velocity changes per bumper press when live-tuning from the gamepad
     // (see RedTeamPedroTeleOp: gamepad2 left bumper decreases, right bumper increases).
     public static final double VELOCITY_STEP_RAD_PER_SEC = 25.0;
-}
 
+    public static final double ASSIST_DELAY_SECONDS = 2.5;
+    public static final double ASSIST_ACTIVE_SECONDS = 5.0;
+    // Both positions are placeholders; tune them carefully on the robot.
+    public static final double LEFT_ASSIST_RESET_POSITION = 0.0;
+    public static final double LEFT_ASSIST_ACTIVE_POSITION = 1.0;
+    public static final double RIGHT_ASSIST_RESET_POSITION = 0.0;
+    public static final double RIGHT_ASSIST_ACTIVE_POSITION = 1.0;
+}

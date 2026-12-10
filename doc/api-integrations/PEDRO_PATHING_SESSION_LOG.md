@@ -5,6 +5,30 @@ Keep entries short and factual.
 
 ---
 
+## Field heading reset in TeleOp
+
+Date: 2026-12-09
+
+- Gamepad 1 `Y` now resets the field-centric heading in `Field-Centric TeleOp`, `RED team Pedro`,
+  and `RED team Pedro Linear motion`.
+- Pedro modes synchronize the IMU and localizer heading, retain the current estimated position,
+  and ignore the reset while an assist path is active.
+- Drivers should hold the robot stationary and point it in the desired field-forward direction.
+- The Pedro TeleOps no longer use gamepad 1 `Y` to reset to the red home pose.
+- Targeted unit tests and on-robot verification remain to be run.
+
+---
+
+## Launcher assist servo controls
+
+The left polled and right nectar servos activate 2.5 seconds after forward launcher operation
+starts in the Pedro TeleOps, autonomous launches, and `Test: Launcher`, and reset automatically
+5 seconds after activation. Gamepad 2 `Y` also resets the servos; stop and restart the launcher
+to rearm them. Active positions are `1.0` and reset positions are `0.0`, pending robot testing.
+The right flower servo is reserved for later.
+
+---
+
 ## Session 001
 
 Date: 2026-09-23

@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util;
 
+/**
+ * Resolves the two-trigger brake chord before dispatching individual assist requests.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
-/** Resolves the two-trigger brake chord before dispatching individual assist requests. */
+ */
 public final class AssistTriggerControls {
     public enum Action { NONE, BRAKE, LOADING, GARDEN }
     private static final double CHORD_WINDOW_S = 0.25;

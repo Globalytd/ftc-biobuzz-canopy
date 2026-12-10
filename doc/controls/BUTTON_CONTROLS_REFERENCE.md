@@ -45,7 +45,11 @@ Note:
 |---|---|---|---|
 | Left bumper | `Robot-Centric TeleOp`, `Field-Centric TeleOp`, `Barebones TeleOp` | Slow mode | Speed scale 0.45 |
 | Right bumper | `Robot-Centric TeleOp`, `Field-Centric TeleOp`, `Barebones TeleOp` | Full speed mode | Speed scale 1.0 |
-| `Y` | `Field-Centric TeleOp` | Reset yaw heading | Helps re-center driving |
+| `Y` | `Field-Centric TeleOp`, `RED team Pedro`, `RED team Pedro Linear motion` | Reset field heading | Point the robot in the desired field-forward direction and hold still; Pedro modes only reset when an assist path is inactive |
+
+In the Pedro TeleOps, `Y` now resets heading instead of resetting the pose to the red home
+reference. The current estimated position is retained. Use the reset while stationary and aligned
+with field-forward; resetting to an arbitrary direction changes the field-centric reference.
 
 ### Mechanism tests
 
@@ -61,6 +65,8 @@ Note:
 | `B` | `Test: Launcher` | Stop launcher | Safe stop |
 | D-pad up | `Test: Launcher` | Increase target velocity | Step up tuning |
 | D-pad down | `Test: Launcher` | Decrease target velocity | Step down tuning |
+
+`Test: Launcher` also uses `gamepad2.y` to reset the launcher assist servos.
 
 Note: `Test: Magazine` was removed 2026-11-08. The team switched to a passive gravity-fed chute
 (intake -> launcher directly), so there is no indexer/magazine motor or test OpMode anymore.
@@ -82,6 +88,14 @@ Current status:
     already sitting against the spinning wheel launches on its own)
   - `gamepad2.b` = stop launcher (and cancel pending shot)
   - `gamepad2.x` = stop all launcher mechanisms (and cancel pending shot)
+  - `gamepad2.y` = reset both launcher assist servos; release and restart the launcher to rearm them
+  - The left polled and right nectar servos activate together after 2.5 seconds of forward launcher
+    operation and reset automatically 5 seconds after activation. Stop and restart the launcher to
+    rearm them. Stopping or reversing the launcher also cancels the delay and resets the servos.
+    The same timing applies during autonomous launches and `Test: Launcher`.
+  - Active positions are currently `1.0` and reset positions are `0.0` in `LauncherConstants`:
+    verify and tune each position on the robot. Configure the servos as
+    `left_polled_servo` and `right_nectar_servo`; the flower servo is not used.
   - (2026-11-08: moved intake/launcher from gamepad2 bumpers/D-pad to gamepad2 sticks - driver
     preferred not having to move thumbs off the sticks to reach bumpers/D-pad)
 

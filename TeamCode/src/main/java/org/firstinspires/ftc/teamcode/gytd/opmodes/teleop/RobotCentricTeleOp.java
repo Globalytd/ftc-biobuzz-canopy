@@ -14,7 +14,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.VisionSubsystem;
  * @author Katriel Nakiberu
  */
 
-@TeleOp(name = "Robot-Centric TeleOp", group = "TeleOp")
+//@TeleOp(name = "Robot-Centric TeleOp", group = "TeleOp")
+/**
+ * @author Daniel Musigire
+ * @author Katriel Nakiberu
+ */
+
 public class RobotCentricTeleOp extends LinearOpMode {
     private Robot robot;
     private DriveSubsystem drive;

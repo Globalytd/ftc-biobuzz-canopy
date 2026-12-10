@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.gytd.robot;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
 import org.firstinspires.ftc.teamcode.gytd.hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.FlowerSubsystem;
@@ -56,6 +58,13 @@ public class Robot {
 
     public LauncherSubsystem getLauncher() {
         return launcher;
+    }
+
+    public void configureLauncherAssist() {
+        HardwareMap map = hardware.getHardwareMap();
+        launcher.configureAssistServos(
+                map.get(Servo.class, HardwareConstants.LEFT_POLLEN_SERVO),
+                map.get(Servo.class, HardwareConstants.RIGHT_NECTAR_SERVO));
     }
 
     public FlowerSubsystem getFlower() {

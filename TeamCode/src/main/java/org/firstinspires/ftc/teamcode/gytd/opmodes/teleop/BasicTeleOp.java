@@ -13,7 +13,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
  * @author Katriel Nakiberu
  */
 
-@TeleOp(name = "Barebones TeleOp", group = "TeleOp")
+//@TeleOp(name = "Barebones TeleOp", group = "TeleOp")
+/**
+ * @author Daniel Musigire
+ * @author Katriel Nakiberu
+ */
+
 public class BasicTeleOp extends LinearOpMode {
     private Robot robot;
     private DriveSubsystem drive;
