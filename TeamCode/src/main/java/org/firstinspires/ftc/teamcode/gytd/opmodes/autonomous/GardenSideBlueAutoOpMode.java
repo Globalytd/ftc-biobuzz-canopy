@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoCon
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
 
 /**
- * Blue Garden: turn at D6, search forward for a blue hive tag, then park at F2 via F4.
+ * Blue Garden: at D6, read the tag and shoot (or give up after 15 s), then park at F2 via F4.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
@@ -35,7 +35,7 @@ public class GardenSideBlueAutoOpMode extends GardenSideAutoOpMode {
 
     @Override
     protected String getRouteDescription() {
-        return "Blue Garden: D6 facing A; turn, search 12 in, park F2";
+        return "Blue Garden: D6; read tag, shoot (15 s max), park F2";
     }
 
     @Override

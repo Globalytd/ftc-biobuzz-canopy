@@ -6,8 +6,8 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.gytd.config.RobotTuning;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoConstants;
-import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenSearch;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ParkingStallDetector;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ShotSequence;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
@@ -31,7 +31,7 @@ import java.util.List;
  */
 public abstract class GardenSideAutoOpMode extends LinearOpMode {
     private enum State {
-        TURN, SEARCH, WAIT_FOR_SHOT, TO_WAYPOINT, TO_PARK, RECOVERY_BACKUP, RECOVERY_LEFT,
+        START_FORWARD, WAIT_FOR_SHOT, TO_WAYPOINT, TO_PARK, RECOVERY_BACKUP, RECOVERY_LEFT,
         DONE, ABORTED
     }
 
@@ -65,19 +65,14 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
             }
 
             Pose startPose = getStartPose();
-            double forwardHeading = getForwardHeadingRad();
-            Pose turnTarget = new Pose(startPose.x(), startPose.y(), forwardHeading);
-            follower.hold(turnTarget);
-            State state = State.TURN;
+            Pose shotTarget = new Pose(
+                    startPose.x() + Math.cos(startPose.heading()) * RobotTuning.AUTO_START_FORWARD_IN,
+                    startPose.y() + Math.sin(startPose.heading()) * RobotTuning.AUTO_START_FORWARD_IN,
+                    startPose.heading());
+            followTo(follower, shotTarget);
+            State state = State.START_FORWARD;
             double stateStart = getRuntime();
             double stableSince = -1;
-            double searchStartX = 0;
-            double searchStartY = 0;
-            double searchDistance = 0;
-            Pose shotTarget = null;
-            Pose searchTarget = null;
-            boolean searchPathStarted = false;
-            boolean holdingSearchTarget = false;
             long lastValidTagNanos = 0;
             int lastTagId = -1;
             String observedTags = "none";
@@ -126,62 +121,17 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                 boolean validTag = TagGate.isFresh(lastValidTagNanos, System.nanoTime(),
                         portal.getCameraState() == VisionPortal.CameraState.STREAMING);
 
-                if (state == State.TURN) {
-                    if (isAtPose(follower.pose(), turnTarget,
-                            GardenAutoConstants.TURN_HEADING_TOLERANCE_RAD)) {
-                        if (stableSince < 0) {
-                            stableSince = now;
-                        }
-                    } else {
-                        stableSince = -1;
-                    }
-                    if (stableSince >= 0
-                            && now - stableSince >= TeleOpConstants.SHOOT_POSE_SETTLE_TIME_S) {
-                        Pose start = follower.pose();
-                        searchStartX = start.x();
-                        searchStartY = start.y();
-                        searchTarget = new Pose(
-                                start.x() + Math.cos(forwardHeading) * GardenAutoConstants.SEARCH_DISTANCE_IN,
-                                start.y() + Math.sin(forwardHeading) * GardenAutoConstants.SEARCH_DISTANCE_IN,
-                                forwardHeading);
-                        if (!validTag) {
-                            followTo(follower, searchTarget);
-                            searchPathStarted = true;
-                        }
-                        state = State.SEARCH;
-                        stateStart = now;
-                        stableSince = -1;
-                    } else if (now - stateStart >= GardenAutoConstants.TURN_TIMEOUT_S) {
-                        result = "Turn timed out; skipping shot and parking";
-                        startParking = true;
-                    }
-                } else if (state == State.SEARCH) {
-                    Pose current = follower.pose();
-                    searchDistance = (current.x() - searchStartX) * Math.cos(forwardHeading)
-                            + (current.y() - searchStartY) * Math.sin(forwardHeading);
-                    GardenSearch.Result searchResult = GardenSearch.evaluate(validTag, searchDistance,
-                            GardenAutoConstants.SEARCH_DISTANCE_IN,
-                            GardenAutoConstants.SEARCH_DISTANCE_TOLERANCE_IN);
-                    if (searchResult != GardenSearch.Result.CONTINUE) {
+                if (state == State.START_FORWARD) {
+                    if (isAtPose(follower.pose(), shotTarget)
+                            || now - stateStart >= GardenAutoConstants.START_FORWARD_TIMEOUT_S) {
                         follower.stop();
-                        shotTarget = new Pose(current.x(), current.y(), forwardHeading);
                         follower.hold(shotTarget);
                         shot = new ShotSequence(now, GardenAutoConstants.SHOOT_WAIT_TIMEOUT_S,
                                 GardenAutoConstants.FIRE_DURATION_S);
                         state = State.WAIT_FOR_SHOT;
                         stateStart = now;
                         stableSince = -1;
-                        result = searchResult == GardenSearch.Result.TAG_FOUND
-                                ? "Tag found; waiting to shoot" : "Search distance reached; waiting for tag";
-                    } else if (now - stateStart >= GardenAutoConstants.SEARCH_TIMEOUT_S) {
-                        result = "Search timed out; skipping shot and parking";
-                        startParking = true;
-                    } else if (!searchPathStarted) {
-                        followTo(follower, searchTarget);
-                        searchPathStarted = true;
-                    } else if (!holdingSearchTarget && follower.atParametricEnd()) {
-                        follower.hold(searchTarget);
-                        holdingSearchTarget = true;
+                        result = "Start move complete; waiting to shoot";
                     }
                 } else if (state == State.WAIT_FOR_SHOT) {
                     if (isAtPose(follower.pose(), shotTarget)) {
@@ -318,10 +268,6 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                 telemetry.addData("Tag", validTag ? Integer.toString(lastTagId) : "not visible");
                 telemetry.addData("Observed tag IDs (last frame)", observedTags);
                 telemetry.addData("Shot", shot == null ? "not started" : shot.getState());
-                telemetry.addData("Search distance (in)", "%.1f / %.1f",
-                        searchDistance, GardenAutoConstants.SEARCH_DISTANCE_IN);
-                telemetry.addData("Turn error (deg)", "%.1f",
-                        Math.toDegrees(headingError(follower.pose(), turnTarget)));
                 telemetry.addData("Drive powers", robot.getDrive().getMotorPowers());
                 telemetry.addData("Brakes", robot.getDrive().areBrakesEngaged() ? "engaged" : "released");
                 if (state == State.WAIT_FOR_SHOT) {

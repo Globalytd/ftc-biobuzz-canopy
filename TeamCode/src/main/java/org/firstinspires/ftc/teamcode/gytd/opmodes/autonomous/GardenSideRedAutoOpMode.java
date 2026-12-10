@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoCon
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
 
 /**
- * Red Garden: turn at C1, search forward for a tag, then park at A5 via A3.
+ * Red Garden: at C1, read the tag and shoot (or give up after 15 s), then park at A5 via A3.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
@@ -35,7 +35,7 @@ public class GardenSideRedAutoOpMode extends GardenSideAutoOpMode {
 
     @Override
     protected String getRouteDescription() {
-        return "Red Garden: C1 facing F; turn, search 12 in, park A5";
+        return "Red Garden: C1; read tag, shoot (15 s max), park A5";
     }
 
     @Override
