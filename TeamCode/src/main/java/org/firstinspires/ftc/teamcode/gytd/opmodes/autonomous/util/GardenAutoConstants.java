@@ -27,6 +27,7 @@ public final class GardenAutoConstants {
 
     public static final double TURN_TIMEOUT_S = 10.0;
     public static final double SEARCH_TIMEOUT_S = 10.0;
+    public static final double START_FORWARD_TIMEOUT_S = 3.0;
     public static final double PARK_LEG_TIMEOUT_S = 10.0;
     public static final double SHOOT_WAIT_TIMEOUT_S = 15.0;
     public static final double FIRE_DURATION_S = 2.0;

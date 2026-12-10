@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.gytd.hardware;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 
+import org.firstinspires.ftc.teamcode.gytd.config.RobotTuning;
+
 /**
  * Hardware device names and configuration constants.
  * Update these to match your robot's hardware configuration.
@@ -28,11 +30,11 @@ public class HardwareConstants {
     // Camera name in Robot Configuration.
     public static final String WEBCAM_NAME = "Webcam1";
 
-    // Shared Control Hub orientation on robot (single source of truth across the project).
+    // Control Hub orientation comes from RobotTuning (single source of truth across the project).
     public static final RevHubOrientationOnRobot.LogoFacingDirection IMU_LOGO_FACING_DIRECTION =
-            RevHubOrientationOnRobot.LogoFacingDirection.UP;
+            RobotTuning.IMU_LOGO_FACING_DIRECTION;
     public static final RevHubOrientationOnRobot.UsbFacingDirection IMU_USB_FACING_DIRECTION =
-            RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
+            RobotTuning.IMU_USB_FACING_DIRECTION;
     public static final RevHubOrientationOnRobot IMU_ORIENTATION_ON_ROBOT =
             new RevHubOrientationOnRobot(IMU_LOGO_FACING_DIRECTION, IMU_USB_FACING_DIRECTION);
 

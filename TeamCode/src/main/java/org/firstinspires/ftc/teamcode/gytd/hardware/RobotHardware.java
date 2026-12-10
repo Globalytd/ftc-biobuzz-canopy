@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.gytd.config.RobotTuning;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import java.util.List;
@@ -44,13 +45,13 @@ public class RobotHardware {
 
         // Positive axial input should move the robot forward.
         assert frontLeftDrive != null;
-        frontLeftDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontLeftDrive.setDirection(RobotTuning.FRONT_LEFT_DIRECTION);
         assert backLeftDrive != null;
-        backLeftDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        backLeftDrive.setDirection(RobotTuning.BACK_LEFT_DIRECTION);
         assert frontRightDrive != null;
-        frontRightDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        frontRightDrive.setDirection(RobotTuning.FRONT_RIGHT_DIRECTION);
         assert backRightDrive != null;
-        backRightDrive.setDirection(DcMotorSimple.Direction.REVERSE);
+        backRightDrive.setDirection(RobotTuning.BACK_RIGHT_DIRECTION);
 
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

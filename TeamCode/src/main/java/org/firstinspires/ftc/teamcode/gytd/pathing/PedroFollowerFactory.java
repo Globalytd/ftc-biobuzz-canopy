@@ -15,6 +15,7 @@ import com.pedropathing.revhub.localizers.TwoWheelConfig;
 import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.gytd.config.RobotTuning;
 import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
 
@@ -59,20 +60,22 @@ public final class PedroFollowerFactory {
         Drivetrain drivetrain = new Mecanum(hardwareMap, drivetrainConfig);
 
         ForesightConfig algorithmConfig = new ForesightConfig(c -> {
-            c.forwardTranslational.set(Controller.piecewise(Controller.proportional(0.04)).put(2.5, Controller.proportional(0.08)));
-            c.strafeTranslational.set(Controller.piecewise(Controller.proportional(0.04)).put(2.5, Controller.proportional(0.08)));
+            c.forwardTranslational.set(Controller.piecewise(Controller.proportional(RobotTuning.TRANSLATIONAL_KP))
+                    .put(RobotTuning.TRANSLATIONAL_FAR_THRESHOLD_IN, Controller.proportional(RobotTuning.TRANSLATIONAL_KP_FAR)));
+            c.strafeTranslational.set(Controller.piecewise(Controller.proportional(RobotTuning.TRANSLATIONAL_KP))
+                    .put(RobotTuning.TRANSLATIONAL_FAR_THRESHOLD_IN, Controller.proportional(RobotTuning.TRANSLATIONAL_KP_FAR)));
             c.coast.set(Controller.proportionalFeedforward(0.0));
             c.brake.set(Controller.proportionalFeedforward(0.0));
 
-            c.headingFeedback.set(Controller.proportional(0.40));
+            c.headingFeedback.set(Controller.proportional(RobotTuning.HEADING_KP));
             c.headingBrakeCoefficients.set(Vector2D.cartesian(0.0, 0.0));
             c.linearBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
             c.quadraticBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
 
-            c.maxAchievableForwardVelocity.set(18.0);
-            c.maxAchievableStrafeVelocity.set(18.0);
-            c.naturalForwardDeceleration.set(18.0);
-            c.naturalStrafeDeceleration.set(18.0);
+            c.maxAchievableForwardVelocity.set(RobotTuning.MAX_FORWARD_VELOCITY_IN_PER_S);
+            c.maxAchievableStrafeVelocity.set(RobotTuning.MAX_STRAFE_VELOCITY_IN_PER_S);
+            c.naturalForwardDeceleration.set(RobotTuning.FORWARD_DECELERATION_IN_PER_S2);
+            c.naturalStrafeDeceleration.set(RobotTuning.STRAFE_DECELERATION_IN_PER_S2);
         });
 
         return new Follower(localizer, drivetrain, new Foresight(algorithmConfig));

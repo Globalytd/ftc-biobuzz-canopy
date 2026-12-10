@@ -8,8 +8,10 @@ import com.pedropathing.revhub.localizers.Encoder;
 import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.gytd.config.RobotTuning;
 import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
 
 /**
@@ -58,18 +60,21 @@ public class MecanumEncoderIMULocalizer implements Localizer {
         backLeft = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.BACK_LEFT_DRIVE));
         backRight = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.BACK_RIGHT_DRIVE));
 
-        // Match the physical motor directions from RobotHardware so encoder sign agrees with
-        // commanded drive power sign (FL/FR/BL forward, BR reversed).
-        frontLeft.setDirection(Encoder.FORWARD);
-        frontRight.setDirection(Encoder.FORWARD);
-        backLeft.setDirection(Encoder.FORWARD);
-        backRight.setDirection(Encoder.REVERSE);
+        // Encoder signs follow the configured drive motor directions.
+        frontLeft.setDirection(encoderDirection(RobotTuning.FRONT_LEFT_DIRECTION));
+        frontRight.setDirection(encoderDirection(RobotTuning.FRONT_RIGHT_DIRECTION));
+        backLeft.setDirection(encoderDirection(RobotTuning.BACK_LEFT_DIRECTION));
+        backRight.setDirection(encoderDirection(RobotTuning.BACK_RIGHT_DIRECTION));
 
         imu = new RevHubIMU(HardwareConstants.IMU_ORIENTATION_ON_ROBOT);
         imu.initialize(hardwareMap, HardwareConstants.IMU_NAME);
 
         timer = new Timer();
         reset();
+    }
+
+    private static double encoderDirection(DcMotorSimple.Direction direction) {
+        return direction == DcMotorSimple.Direction.REVERSE ? Encoder.REVERSE : Encoder.FORWARD;
     }
 
     @Override
