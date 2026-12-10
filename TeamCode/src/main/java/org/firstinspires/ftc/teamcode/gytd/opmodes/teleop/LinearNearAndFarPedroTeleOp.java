@@ -30,7 +30,7 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
-@TeleOp(name = "RED team Pedro Linear motion", group = "TeleOp")
+//@TeleOp(name = "RED team Pedro Linear motion", group = "TeleOp")
 public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
     // Joystick push past this magnitude counts as a deliberate command, not stick drift/noise.
     private static final double GAMEPAD2_STICK_DEADZONE = 0.2;
@@ -45,10 +45,12 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
     private boolean lastShootButton = false;
     private boolean lastStopLauncherButton = false;
     private boolean lastStopAllButton = false;
+    private boolean lastResetAssistButton = false;
 
     private boolean lastLoadingSideAssist = false;
     private boolean lastGardenSideAssist = false;
     private boolean lastCancel = false;
+    private boolean lastResetHeadingButton = false;
 
     @Override
     public void runOpMode() {
@@ -58,6 +60,7 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
             telemetry.addLine("RED team Pedro ready");
             telemetry.addLine("A = loading-side assist, B = garden-side assist, X = cancel");
             telemetry.addLine("Left stick = drive, right stick = rotate");
+            telemetry.addLine("Y = reset field heading (point robot field-forward and hold still)");
             telemetry.addData("Pedro backend", PathingConfig.getActiveBackendName());
             telemetry.update();
             idle();
@@ -71,6 +74,7 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
         drive = robot.getDrive();
         intake = robot.getIntake();
         launcher = robot.getLauncher();
+        robot.configureLauncherAssist();
         assist = PedroAutomationAssist.createRedAssist(hardwareMap, drive);
 
         // See LauncherConstants Javadoc: without this, the launcher's target velocity stays at its
@@ -112,6 +116,7 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
             telemetry.addData("Drive backend", drive.getBackendName());
             telemetry.addData("Speed scale", drive.getSpeedScale());
             telemetry.addData("Launcher", launcher.getStatus());
+            telemetry.addData("Launcher assist", launcher.isAssistActivated() ? "active" : "reset/waiting");
             telemetry.addData("Launcher Velocity", "%.2f / %.2f", launcher.getVelocity(), launcher.getTargetVelocity());
             telemetry.addData("Pending Shot", pendingShotRequest);
             telemetry.addData("Intake", intake.getStatus());
@@ -128,7 +133,7 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
         boolean loadingSideLaunchPressed = gamepad1.a && !lastLoadingSideAssist;
         boolean gardenSideLaunchPressed = gamepad1.b && !lastGardenSideAssist;
         boolean cancelPressed = gamepad1.x && !lastCancel;
-        boolean resetHomePressed = gamepad1.y;
+        boolean resetHeadingPressed = gamepad1.y && !lastResetHeadingButton;
 
         if (loadingSideLaunchPressed && !assist.isActive()) {
             assist.start(ShootingSide.LOADING_SIDE);
@@ -144,13 +149,14 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
             drive.stop();
         }
 
-        if (resetHomePressed && !assist.isActive()) {
-            assist.resetToHomePose();
+        if (resetHeadingPressed && !assist.isActive()) {
+            assist.resetFieldHeading(robot.getHardware());
         }
 
         lastLoadingSideAssist = gamepad1.a;
         lastGardenSideAssist = gamepad1.b;
         lastCancel = gamepad1.x;
+        lastResetHeadingButton = gamepad1.y;
     }
 
     private void updateManualDrive() {
@@ -182,6 +188,11 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
 
         boolean pausedForPoseRecovery = assist.isPausedForPoseRecovery();
 
+        if (gamepad2.y && !lastResetAssistButton) {
+            launcher.resetAssistServos();
+        }
+        lastResetAssistButton = gamepad2.y;
+
         // Keep the launcher available for manual use at any time.
         if (stopLauncherPressed || stopAllPressed) {
             stopLaunchingMechanisms();
@@ -190,6 +201,8 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
         } else if (launcher.getState() != LauncherSubsystem.LauncherState.OFF) {
             launcher.stopLauncher();
         }
+
+        launcher.updateState();
 
         if (shootPressed) {
             pendingShotRequest = true;
@@ -228,4 +241,3 @@ public class LinearNearAndFarPedroTeleOp extends LinearOpMode {
         launcher.stopLauncher();
     }
 }
-

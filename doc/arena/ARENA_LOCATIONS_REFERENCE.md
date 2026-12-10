@@ -53,6 +53,11 @@ and alliance-specific shooting or parking positions.
 - Shooting position `D2` — near loading zone
 - Shooting position `D5` — garden
 - Loading / parking zone `F2`
+- `Garden side` autonomous starts at `D6` facing `A` (Pedro heading 180°), turns in place
+  to face row 1 (270°), then searches up to 12 inches forward for a fresh AprilTag ID 42–45
+  from `Webcam1`. It uses the center of F4 as a waypoint on its way to the center of `F2`,
+  mirroring the red garden route. Verify the camera view, hive clearance, route, and launcher
+  tuning on the robot before running it in a match.
 
 ## Implementation Notes
 

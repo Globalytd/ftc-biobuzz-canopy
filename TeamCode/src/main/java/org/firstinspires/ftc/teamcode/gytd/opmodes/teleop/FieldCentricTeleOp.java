@@ -45,7 +45,7 @@ public class FieldCentricTeleOp extends LinearOpMode {
         vision = robot.getVision();
 
         telemetry.addLine("Field-Centric initialized");
-        telemetry.addLine("Press Y to reset heading");
+        telemetry.addLine("Y = reset field heading; point robot field-forward and hold still");
         telemetry.addData("Drive Backend", drive.getBackendName());
         telemetry.update();
 

@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.gytd.subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+import java.util.function.DoubleSupplier;
 
 /**
  * Controls the launcher wheel speed (formerly "shooter").
@@ -34,16 +37,40 @@ public class LauncherSubsystem {
     private static final double REVERSE_VELOCITY_SCALE = -0.5;
 
     private final DcMotorEx launcherMotor;
+    private final DoubleSupplier clockSeconds;
     private LauncherState state = LauncherState.OFF;
     private double targetVelocity = DEFAULT_TARGET_VELOCITY;
     private double velocityTolerance = DEFAULT_VELOCITY_TOLERANCE;
+    private final LauncherAssistControl assistControl = new LauncherAssistControl();
+    private Servo leftAssistServo;
+    private Servo rightAssistServo;
+    private boolean forwardCommanded;
 
     public LauncherSubsystem() {
         this(null);
     }
 
     public LauncherSubsystem(DcMotorEx launcherMotor) {
+        this(launcherMotor, () -> System.nanoTime() / 1e9);
+    }
+
+    LauncherSubsystem(DcMotorEx launcherMotor, DoubleSupplier clockSeconds) {
         this.launcherMotor = launcherMotor;
+        this.clockSeconds = clockSeconds;
+    }
+
+    public void configureAssistServos(Servo left, Servo right) {
+        leftAssistServo = left;
+        rightAssistServo = right;
+        resetAssistServos();
+    }
+
+    public void resetAssistServos() {
+        applyAssistAction(assistControl.reset());
+    }
+
+    public boolean isAssistActivated() {
+        return leftAssistServo != null && rightAssistServo != null && assistControl.isActivated();
     }
 
     public void setTargetVelocity(double radiansPerSecond) {
@@ -55,6 +82,7 @@ public class LauncherSubsystem {
         } else if (state != LauncherState.OFF) {
             applyVelocityTarget();
         }
+        updateAssist();
     }
 
     /**
@@ -71,13 +99,16 @@ public class LauncherSubsystem {
     }
 
     public void startLauncher() {
+        forwardCommanded = true;
         state = LauncherState.SPINNING_UP;
         applyVelocityTarget();
         updateState();
     }
 
     public void stopLauncher() {
+        forwardCommanded = false;
         state = LauncherState.OFF;
+        updateAssist();
         if (launcherMotor != null) {
             launcherMotor.setPower(0.0);
         }
@@ -88,7 +119,9 @@ public class LauncherSubsystem {
      * piece out of the gravity-fed chute without having to fully launch it.
      */
     public void reverseLauncher() {
+        forwardCommanded = false;
         state = LauncherState.REVERSING_SPIN;
+        updateAssist();
         if (launcherMotor != null) {
             double reverseVelocity = targetVelocity > 0.0
                     ? targetVelocity * REVERSE_VELOCITY_SCALE
@@ -114,6 +147,7 @@ public class LauncherSubsystem {
     }
 
     public void updateState() {
+        updateAssist();
 
         if (state == LauncherState.OFF || state == LauncherState.FIRING || state == LauncherState.REVERSING_SPIN) {
             return;
@@ -146,5 +180,22 @@ public class LauncherSubsystem {
             launcherMotor.setVelocity(targetVelocity, AngleUnit.RADIANS);
         }
     }
-}
 
+    private void updateAssist() {
+        boolean forward = forwardCommanded && targetVelocity > 0.0;
+        applyAssistAction(assistControl.update(clockSeconds.getAsDouble(), forward));
+    }
+
+    private void applyAssistAction(LauncherAssistControl.Action action) {
+        if (leftAssistServo == null || rightAssistServo == null) {
+            return;
+        }
+        if (action == LauncherAssistControl.Action.ACTIVATE) {
+            leftAssistServo.setPosition(LauncherConstants.LEFT_ASSIST_ACTIVE_POSITION);
+            rightAssistServo.setPosition(LauncherConstants.RIGHT_ASSIST_ACTIVE_POSITION);
+        } else if (action == LauncherAssistControl.Action.RESET) {
+            leftAssistServo.setPosition(LauncherConstants.LEFT_ASSIST_RESET_POSITION);
+            rightAssistServo.setPosition(LauncherConstants.RIGHT_ASSIST_RESET_POSITION);
+        }
+    }
+}

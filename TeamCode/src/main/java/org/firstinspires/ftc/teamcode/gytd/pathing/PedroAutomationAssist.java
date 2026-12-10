@@ -7,6 +7,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.gytd.hardware.RobotHardware;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.ShootingSide;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.TeleOpConstants;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
@@ -140,6 +141,14 @@ public class PedroAutomationAssist {
     /** Reset the localizer back to the known home/start tile pose (e.g. C1). */
     public void resetToHomePose() {
         follower.setPose(homePose);
+    }
+
+    /** Re-zero field heading while retaining the current estimated field position. */
+    public void resetFieldHeading(RobotHardware hardware) {
+        follower.localizer.update();
+        Pose currentPose = follower.pose();
+        hardware.resetYaw();
+        follower.setPose(new Pose(currentPose.x(), currentPose.y(), 0.0));
     }
 
     public boolean isActive() {
@@ -379,5 +388,4 @@ public class PedroAutomationAssist {
         return Math.hypot(first.x() - second.x(), first.y() - second.y());
     }
 }
-
 

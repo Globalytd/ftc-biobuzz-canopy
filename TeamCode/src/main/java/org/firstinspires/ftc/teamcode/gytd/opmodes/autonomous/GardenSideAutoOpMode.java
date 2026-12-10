@@ -4,9 +4,13 @@ import static com.pedropathing.api.Paths.line;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoConstants;
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenSearch;
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ParkingStallDetector;
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ShotSequence;
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.teleop.util.TeleOpConstants;
 import org.firstinspires.ftc.teamcode.gytd.pathing.PathingConfig;
 import org.firstinspires.ftc.teamcode.gytd.pathing.PedroFollowerFactory;
@@ -20,11 +24,12 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
+/**
+ * Shared garden-side autonomous behavior for both alliances.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
-/** Red Garden: turn at C1, search forward for a tag, then park at A5 via A3. */
-@Autonomous(name = "Garden side Autonomous", group = "Red Auto")
-public class GardenSideAutoOpMode extends LinearOpMode {
+ */
+public abstract class GardenSideAutoOpMode extends LinearOpMode {
     private enum State {
         TURN, SEARCH, WAIT_FOR_SHOT, TO_WAYPOINT, TO_PARK, RECOVERY_BACKUP, RECOVERY_LEFT,
         DONE, ABORTED
@@ -39,10 +44,11 @@ public class GardenSideAutoOpMode extends LinearOpMode {
             PathingConfig.setUsePedroPathing(true);
             robot = new Robot(hardwareMap);
             LauncherSubsystem launcher = robot.getLauncher();
+            robot.configureLauncherAssist();
             launcher.setTargetVelocity(LauncherConstants.DEFAULT_TARGET_VELOCITY_RAD_PER_SEC);
 
             follower = PedroFollowerFactory.createTwoWheelFollower(hardwareMap, robot.getDrive());
-            follower.setPose(GardenAutoConstants.RED_START);
+            follower.setPose(getStartPose());
 
             AprilTagProcessor processor = new AprilTagProcessor.Builder().build();
             portal = new VisionPortal.Builder()
@@ -50,7 +56,7 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     .addProcessor(processor)
                     .build();
 
-            telemetry.addLine("Red Garden: C1 facing F; turn, search 12 in, park A5");
+            telemetry.addLine(getRouteDescription());
             telemetry.addLine("Verify webcam, launcher tuning, and hive clearance before running.");
             telemetry.update();
             waitForStart();
@@ -58,12 +64,14 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                 return;
             }
 
-            Pose turnTarget = new Pose(GardenAutoConstants.RED_START.x(),
-                    GardenAutoConstants.RED_START.y(), GardenAutoConstants.FORWARD_HEADING_RAD);
+            Pose startPose = getStartPose();
+            double forwardHeading = getForwardHeadingRad();
+            Pose turnTarget = new Pose(startPose.x(), startPose.y(), forwardHeading);
             follower.hold(turnTarget);
             State state = State.TURN;
             double stateStart = getRuntime();
             double stableSince = -1;
+            double searchStartX = 0;
             double searchStartY = 0;
             double searchDistance = 0;
             Pose shotTarget = null;
@@ -104,7 +112,7 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                                 ids.append(", ");
                             }
                             ids.append(single.id);
-                            if (lastTagId < 0 && TagGate.acceptsId(single.id)) {
+                            if (lastTagId < 0 && acceptsGardenTag(single.id)) {
                                 lastTagId = single.id;
                                 lastValidTagNanos = single.frameAcquisitionNanoTime;
                             }
@@ -130,9 +138,12 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     if (stableSince >= 0
                             && now - stableSince >= TeleOpConstants.SHOOT_POSE_SETTLE_TIME_S) {
                         Pose start = follower.pose();
+                        searchStartX = start.x();
                         searchStartY = start.y();
-                        searchTarget = new Pose(start.x(), start.y() + GardenAutoConstants.SEARCH_DISTANCE_IN,
-                                GardenAutoConstants.FORWARD_HEADING_RAD);
+                        searchTarget = new Pose(
+                                start.x() + Math.cos(forwardHeading) * GardenAutoConstants.SEARCH_DISTANCE_IN,
+                                start.y() + Math.sin(forwardHeading) * GardenAutoConstants.SEARCH_DISTANCE_IN,
+                                forwardHeading);
                         if (!validTag) {
                             followTo(follower, searchTarget);
                             searchPathStarted = true;
@@ -146,13 +157,14 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     }
                 } else if (state == State.SEARCH) {
                     Pose current = follower.pose();
-                    searchDistance = current.y() - searchStartY;
+                    searchDistance = (current.x() - searchStartX) * Math.cos(forwardHeading)
+                            + (current.y() - searchStartY) * Math.sin(forwardHeading);
                     GardenSearch.Result searchResult = GardenSearch.evaluate(validTag, searchDistance,
                             GardenAutoConstants.SEARCH_DISTANCE_IN,
                             GardenAutoConstants.SEARCH_DISTANCE_TOLERANCE_IN);
                     if (searchResult != GardenSearch.Result.CONTINUE) {
                         follower.stop();
-                        shotTarget = new Pose(current.x(), current.y(), GardenAutoConstants.FORWARD_HEADING_RAD);
+                        shotTarget = new Pose(current.x(), current.y(), forwardHeading);
                         follower.hold(shotTarget);
                         shot = new ShotSequence(now, GardenAutoConstants.SHOOT_WAIT_TIMEOUT_S,
                                 GardenAutoConstants.FIRE_DURATION_S);
@@ -191,7 +203,7 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     }
                     launcher.updateState();
                     ShotSequence.State shotState = shot.update(now, poseReady && robot.getDrive().areBrakesEngaged(),
-                            validTag, launcher.atTargetVelocity());
+                            validTag, launcher.atTargetVelocity() && launcher.isAssistActivated());
                     if (shotState == ShotSequence.State.SPINNING_UP) {
                         if (launcher.getState() == LauncherSubsystem.LauncherState.OFF) {
                             launcher.startLauncher();
@@ -239,14 +251,14 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     }
                     if (holdingParkTarget && isAtPose(follower.pose(), parkTarget)) {
                         if (state == State.TO_WAYPOINT) {
-                            parkTarget = GardenAutoConstants.RED_PARK;
+                            parkTarget = getParkPose();
                             followTo(follower, parkTarget);
                             state = State.TO_PARK;
                             stateStart = now;
                             holdingParkTarget = false;
                         } else {
                             state = State.DONE;
-                            result += "; parked at A5";
+                            result += "; parked at " + getParkLocation();
                         }
                     } else if (now - stateStart >= GardenAutoConstants.PARK_LEG_TIMEOUT_S) {
                         state = State.ABORTED;
@@ -262,8 +274,10 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                                     current.x() - GardenAutoConstants.RECOVERY_BACKUP_IN * Math.cos(current.heading()),
                                     current.y() - GardenAutoConstants.RECOVERY_BACKUP_IN * Math.sin(current.heading()),
                                     current.heading());
-                            Pose left = new Pose(backup.x() - GardenAutoConstants.RECOVERY_LEFT_IN,
-                                    backup.y(), current.heading());
+                            Pose left = new Pose(
+                                    backup.x() - GardenAutoConstants.RECOVERY_LEFT_IN * Math.sin(current.heading()),
+                                    backup.y() + GardenAutoConstants.RECOVERY_LEFT_IN * Math.cos(current.heading()),
+                                    current.heading());
                             if (!isInsideRecoveryBounds(current) || !isInsideRecoveryBounds(backup)
                                     || !isInsideRecoveryBounds(left)) {
                                 state = State.ABORTED;
@@ -288,7 +302,7 @@ public class GardenSideAutoOpMode extends LinearOpMode {
                     launcher.stopLauncher();
                     robot.getDrive().releaseBrakes();
                     follower.stop();
-                    parkTarget = GardenAutoConstants.RED_PARK_WAYPOINT;
+                    parkTarget = getParkWaypoint();
                     followTo(follower, parkTarget);
                     state = State.TO_WAYPOINT;
                     stateStart = now;
@@ -343,6 +357,20 @@ public class GardenSideAutoOpMode extends LinearOpMode {
         Pose start = follower.pose();
         follower.follow(line(start, target).linear(start.heading(), target.heading()));
     }
+
+    protected abstract Pose getStartPose();
+
+    protected abstract double getForwardHeadingRad();
+
+    protected abstract Pose getParkWaypoint();
+
+    protected abstract Pose getParkPose();
+
+    protected abstract String getRouteDescription();
+
+    protected abstract String getParkLocation();
+
+    protected abstract boolean acceptsGardenTag(int id);
 
     private static boolean isAtPose(Pose pose, Pose target) {
         return isAtPose(pose, target, TeleOpConstants.SHOOT_POSE_HEADING_TOLERANCE_RAD);

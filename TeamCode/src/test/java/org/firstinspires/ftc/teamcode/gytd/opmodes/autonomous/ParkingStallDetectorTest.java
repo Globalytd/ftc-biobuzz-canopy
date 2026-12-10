@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.pedropathing.math.Pose;
 
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ParkingStallDetector;
 import org.junit.Test;
 
 public class ParkingStallDetectorTest {

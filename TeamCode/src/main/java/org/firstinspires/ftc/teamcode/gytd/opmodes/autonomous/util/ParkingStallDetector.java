@@ -1,18 +1,20 @@
-package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util;
 
+/**
+ * Detects lack of progress, not collision; wheel slip can mask a physical obstruction.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
-/** Detects lack of progress, not collision; wheel slip can mask a physical obstruction. */
-final class ParkingStallDetector {
+ */
+public final class ParkingStallDetector {
     private double windowStart = -1;
     private double startDistance;
     private double bestDistance;
 
-    void reset() {
+    public void reset() {
         windowStart = -1;
     }
 
-    boolean update(double now, double distance, double motorPower) {
+    public boolean update(double now, double distance, double motorPower) {
         if (motorPower < GardenAutoConstants.STUCK_MIN_MOTOR_POWER) {
             reset();
             return false;

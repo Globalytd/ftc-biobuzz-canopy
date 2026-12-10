@@ -21,6 +21,9 @@ public class HardwareConstants {
 
     // Control Hub IMU name in Robot Configuration
     public static final String IMU_NAME = "imu";
+    public static final String LEFT_POLLEN_SERVO = "left_pollen_servo";
+    public static final String RIGHT_NECTAR_SERVO = "right_nectar_servo";
+    public static final String RIGHT_FLOWER_SERVO = "right_flower_servo";
 
     // Camera name in Robot Configuration.
     public static final String WEBCAM_NAME = "Webcam1";

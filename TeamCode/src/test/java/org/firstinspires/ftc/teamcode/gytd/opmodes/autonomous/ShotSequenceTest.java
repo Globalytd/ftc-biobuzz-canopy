@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous;
 
 import static org.junit.Assert.assertEquals;
 
+import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.ShotSequence;
 import org.junit.Test;
 
 public class ShotSequenceTest {

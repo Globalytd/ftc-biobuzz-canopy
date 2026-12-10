@@ -1,10 +1,12 @@
-package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util;
 
+/**
+ * Times a shot without allowing the launcher to run without the pose and vision gates.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
-/** Times a shot without allowing the launcher to run without the pose and vision gates. */
-final class ShotSequence {
-    enum State { WAITING, SPINNING_UP, FIRING, COMPLETE, TIMED_OUT }
+ */
+public final class ShotSequence {
+    public enum State { WAITING, SPINNING_UP, FIRING, COMPLETE, TIMED_OUT }
 
     private final double startTime;
     private final double timeout;
@@ -12,17 +14,17 @@ final class ShotSequence {
     private State state = State.WAITING;
     private double fireStart;
 
-    ShotSequence(double startTime, double timeout, double fireDuration) {
+    public ShotSequence(double startTime, double timeout, double fireDuration) {
         this.startTime = startTime;
         this.timeout = timeout;
         this.fireDuration = fireDuration;
     }
 
-    State getState() {
+    public State getState() {
         return state;
     }
 
-    State update(double now, boolean poseReady, boolean tagVisible, boolean atSpeed) {
+    public State update(double now, boolean poseReady, boolean tagVisible, boolean atSpeed) {
         if (state == State.COMPLETE || state == State.TIMED_OUT) {
             return state;
         }

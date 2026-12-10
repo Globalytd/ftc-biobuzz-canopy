@@ -11,11 +11,12 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
 
 /**
+ * Basic encoder-driven autonomous test with a timed launcher sequence.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
 
-@Autonomous(name = "Auto Basic", group = "AutoOp")
+//@Autonomous(name = "Auto Basic", group = "AutoOp")
 public class AutonomousBasic extends LinearOpMode {
     private static final double WHEEL_DIAMETER_INCHES = 3.78;
     private static final double TICKS_PER_MOTOR_REV = 537.7;
@@ -26,6 +27,7 @@ public class AutonomousBasic extends LinearOpMode {
     private static final double LAUNCHER_TARGET_RAD_PER_SEC = 220.0;
     private static final long LAUNCHER_SPIN_UP_MS = 1500;
     private static final long LAUNCHER_FIRE_MS = 400;
+    private static final double LAUNCHER_ASSIST_TIMEOUT_SECONDS = 5.0;
 
     private Robot robot;
     private DriveSubsystem drive;
@@ -38,6 +40,7 @@ public class AutonomousBasic extends LinearOpMode {
         drive = robot.getDrive();
         intake = robot.getIntake();
         launcher = robot.getLauncher();
+        robot.configureLauncherAssist();
 
 
         telemetry.addLine("Autonomous initialized");
@@ -117,7 +120,10 @@ public class AutonomousBasic extends LinearOpMode {
         launcher.startLauncher();
 
         long spinUpDeadlineMs = System.currentTimeMillis() + LAUNCHER_SPIN_UP_MS;
-        while (opModeIsActive() && System.currentTimeMillis() < spinUpDeadlineMs) {
+        double assistDeadline = getRuntime() + LAUNCHER_ASSIST_TIMEOUT_SECONDS;
+        while (opModeIsActive()
+                && getRuntime() < assistDeadline
+                && (System.currentTimeMillis() < spinUpDeadlineMs || !launcher.isAssistActivated())) {
             launcher.updateState();
             telemetry.addData("Launcher state", launcher.getState());
             telemetry.addData("Launcher velocity", "%.1f", launcher.getVelocity());
@@ -125,9 +131,12 @@ public class AutonomousBasic extends LinearOpMode {
             idle();
         }
 
-        if (opModeIsActive()) {
+        if (opModeIsActive() && launcher.isAssistActivated()) {
             launcher.markFiring();
             sleep(LAUNCHER_FIRE_MS);
+        } else if (opModeIsActive()) {
+            telemetry.addLine("Launcher assist timed out; skipping firing interval");
+            telemetry.update();
         }
 
         launcher.stopLauncher();

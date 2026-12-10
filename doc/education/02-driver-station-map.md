@@ -75,6 +75,10 @@ Students should read telemetry to answer:
 Button control source:
 - See `../controls/BUTTON_CONTROLS_REFERENCE.md` for the current gamepad1 and gamepad2 button map.
 - Update that file whenever a button control changes.
+- In the Pedro TeleOps, gamepad 2 `Y` resets the two launcher assist servos. They activate after
+  2.5 seconds of forward launcher operation, then reset 5 seconds after activation. Stop and
+  restart the launcher to rearm them. Their current active positions are `1.0` and reset positions
+  are `0.0`; verify and tune them on the robot.
 
 ---
 
@@ -85,4 +89,3 @@ Button control source:
 - Robot on blocks if testing motors?
 - Driver knows button map?
 - Telemetry visible?
-
