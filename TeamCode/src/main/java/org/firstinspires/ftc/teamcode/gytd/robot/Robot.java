@@ -67,6 +67,10 @@ public class Robot {
                 map.get(Servo.class, HardwareConstants.RIGHT_NECTAR_SERVO));
     }
 
+    public void configureFlower() {
+        flower.configureServo(hardware.getHardwareMap().get(Servo.class, HardwareConstants.RIGHT_FLOWER_SERVO));
+    }
+
     public FlowerSubsystem getFlower() {
         return flower;
     }

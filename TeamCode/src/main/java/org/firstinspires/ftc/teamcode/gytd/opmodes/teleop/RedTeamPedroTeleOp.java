@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.gytd.pathing.PedroAutomationAssist;
 import org.firstinspires.ftc.teamcode.gytd.pathing.PathingConfig;
 import org.firstinspires.ftc.teamcode.gytd.robot.Robot;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.gytd.subsystems.FlowerSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherConstants;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
@@ -38,6 +39,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
 
     private Robot robot;
     private DriveSubsystem drive;
+    private FlowerSubsystem flower;
     private IntakeSubsystem intake;
     private LauncherSubsystem launcher;
     private PedroAutomationAssist assist;
@@ -51,6 +53,8 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
     private boolean lastResetAssistButton = false;
     private boolean lastDecreaseVelocityButton = false;
     private boolean lastIncreaseVelocityButton = false;
+    private boolean lastFlowerDeployButton = false;
+    private boolean lastFlowerStowButton = false;
 
     private boolean lastCancel = false;
     private boolean lastResetHeadingButton = false;
@@ -65,6 +69,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
             telemetry.addLine("Left stick = drive, right stick = rotate");
             telemetry.addLine("Y = reset field heading (point robot field-forward and hold still)");
             telemetry.addLine("Gamepad 2 bumpers: launcher speed -/+");
+            telemetry.addLine("Gamepad 2 D-pad up/down: deploy/stow flower");
             telemetry.addData("Pedro backend", PathingConfig.getActiveBackendName());
             telemetry.update();
             idle();
@@ -76,9 +81,11 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
 
         robot = new Robot(hardwareMap);
         drive = robot.getDrive();
+        flower = robot.getFlower();
         intake = robot.getIntake();
         launcher = robot.getLauncher();
         robot.configureLauncherAssist();
+        robot.configureFlower();
         assist = PedroAutomationAssist.createRedAssist(hardwareMap, robot.getDrive());
 
         // The launcher motor defaults to a target velocity of 0.0 until told otherwise - without
@@ -103,6 +110,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
                 assist.update(getRuntime());
             }
             updateLauncherControls();
+            updateFlowerControls();
             updateIntakeControls();
             updateManualDrive();
 
@@ -137,6 +145,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
             telemetry.addData("Launch motor raw ticks/s", "%.1f",
                     robot.getHardware().getLaunchMotor().getVelocity());
             telemetry.addData("Pending Shot", pendingShotRequest);
+            telemetry.addData("Flower", flower.getStatus());
             telemetry.addData("Intake", intake.getStatus());
             telemetry.addData("Pedro progress", "%.2f", assist.getFollower().completion());
             telemetry.addData("Busy", assist.getFollower().isBusy());
@@ -278,6 +287,20 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
         } else {
             intake.stop();
         }
+    }
+
+    private void updateFlowerControls() {
+        boolean deployPressed = gamepad2.dpad_up && !lastFlowerDeployButton;
+        boolean stowPressed = gamepad2.dpad_down && !lastFlowerStowButton;
+
+        if (deployPressed) {
+            flower.deploy();
+        } else if (stowPressed) {
+            flower.stow();
+        }
+
+        lastFlowerDeployButton = gamepad2.dpad_up;
+        lastFlowerStowButton = gamepad2.dpad_down;
     }
 
     private void stopLaunchingMechanisms() {

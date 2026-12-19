@@ -58,9 +58,6 @@ with field-forward; resetting to an arbitrary direction changes the field-centri
 | `A` | `Test: Intake` | Intake forward | Pull game piece in |
 | `B` | `Test: Intake` | Reverse intake | Push game piece out |
 | `X` | `Test: Intake` | Stop intake | Safe stop |
-| `A` | `Test: Flower` | Deploy | Move flower out |
-| `B` | `Test: Flower` | Score | Use scoring position |
-| `X` | `Test: Flower` | Retract | Stow flower |
 | `A` | `Test: Launcher` | Start launcher | Spin up to target velocity (formerly `Test: Shooter`) |
 | `B` | `Test: Launcher` | Stop launcher | Safe stop |
 | D-pad up | `Test: Launcher` | Increase target velocity | Step up tuning |
@@ -89,13 +86,17 @@ Current status:
   - `gamepad2.b` = stop launcher (and cancel pending shot)
   - `gamepad2.x` = stop all launcher mechanisms (and cancel pending shot)
   - `gamepad2.y` = reset both launcher assist servos; release and restart the launcher to rearm them
+  - `gamepad2.dpad_up` = deploy the flower to position `1.0` (`FlowerState.DEPLOYED`)
+  - `gamepad2.dpad_down` = stow the flower to position `0.0` (`FlowerState.STOWED`)
+  - `Test: Flower` uses the same D-pad controls; `FlowerState.SCORING` is reserved for later.
   - The left polled and right nectar servos activate together after 2.5 seconds of forward launcher
     operation and reset automatically 5 seconds after activation. Stop and restart the launcher to
     rearm them. Stopping or reversing the launcher also cancels the delay and resets the servos.
     The same timing applies during autonomous launches and `Test: Launcher`.
   - Active positions are currently `1.0` and reset positions are `0.0` in `LauncherConstants`:
     verify and tune each position on the robot. Configure the servos as
-    `left_polled_servo` and `right_nectar_servo`; the flower servo is not used.
+    `left_polled_servo` and `right_nectar_servo`. Configure the flower servo as
+    `right_flower_servo`; its stowed and deployed positions are currently `0.0` and `1.0`.
   - (2026-11-08: moved intake/launcher from gamepad2 bumpers/D-pad to gamepad2 sticks - driver
     preferred not having to move thumbs off the sticks to reach bumpers/D-pad)
 

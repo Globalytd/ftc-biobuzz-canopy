@@ -12,7 +12,7 @@ This plan captures the current project inspection, what to reuse, and the phased
 
 | Existing Component | Purpose | Reuse / Modify / Replace | Recommended Change |
 |---|---|---|---|
-| `hardware/RobotHardware.java` | Central hardware init, motor directions, IMU init/reset, bulk caching | MODIFY | Keep as core hardware container; extend with shooter/magazine/flower hardware as names are confirmed. |
+| `hardware/RobotHardware.java` | Central hardware init, motor directions, IMU init/reset, bulk caching | MODIFY | Keep as core hardware container; extend with additional mechanism hardware as names are confirmed. |
 | `hardware/HardwareConstants.java` | Hardware map names for drive/intake/IMU | MODIFY | Keep existing names; add constants for new mechanisms only after confirmed Control Hub config names. |
 | `subsystems/DriveSubsystem.java` | Mecanum robot-centric + field-centric drive, speed scaling | REUSE + MODIFY | Reuse current drivetrain math; add heading-hold, rotate-to-heading, and move-to-coordinate hooks in later phases. |
 | `subsystems/IntakeSubsystem.java` | Placeholder | REPLACE (implementation only) | Implement intake state machine and commands (`intake`, `reverse`, `stop`, `setPower`, `hasGamePiece`). |
@@ -98,7 +98,8 @@ Do not guess names; confirm from Control Hub config first.
 Required confirmations:
 1. Magazine/indexer motor/servo names
 2. Shooter motor names (and whether 1 or 2 motors)
-3. Flower mechanism hardware type and names (servo/motor/slide/conveyor)
+3. Verify the flower servo travel and mechanism limits; current Robot Configuration name is
+   `right_flower_servo`.
 4. Sensor names for game-piece detection (`hasGamePiece`, load detection, feed confirmation)
 5. Camera name for VisionPortal (for AprilTag)
 6. Any existing odometry/encoder conventions and dimensions (if localization uses custom math)
@@ -130,7 +131,8 @@ Phase 1 acceptance criteria:
 1. Implement full intake behavior and state transitions (`OFF`, `INTAKING`, `REVERSING`).
 2. Implement `MagazineSubsystem` loading/feeding flow with placeholders for future sensors.
 3. Implement `ShooterSubsystem` velocity control and readiness checks (`atTargetVelocity`).
-4. Implement `FlowerSubsystem` safe placeholder operations (`deploy`, `score`, `retract`, `stop`).
+4. Implement `FlowerSubsystem` servo operations (`deploy`, `stow`, `stop`); defer scoring behavior
+   until the scoring mechanism is defined.
 5. Expand `HardwareTest` to validate new actuators one-by-one.
 
 ### Phase 3 - Navigation and Vision Core
@@ -170,4 +172,3 @@ Phase 1 acceptance criteria:
 - Keep subsystem responsibilities separated.
 - Use telemetry heavily in all test OpModes.
 - Keep each phase compilable before moving forward.
-
