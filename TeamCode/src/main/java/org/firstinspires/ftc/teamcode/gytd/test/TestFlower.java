@@ -7,20 +7,18 @@ import org.firstinspires.ftc.teamcode.gytd.robot.Robot;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.FlowerSubsystem;
 
 /**
- * Flower mechanism state test for deploy, score, and retract commands.
- * Use this OpMode to validate operator controls before final mechanism wiring.
+ * Flower servo test for deploy and stow commands.
  *
  * Configuration required on the Control Hub Robot Configuration:
- * - Flower servo/motor hardware must be selected and mapped in FlowerSubsystem when implemented
+ * - Map the flower servo as "right_flower_servo"
  *
  * Controls:
- * - gamepad1 a: deploy
- * - gamepad1 b: score
- * - gamepad1 x: retract/stow
+ * - gamepad2 d-pad up: deploy
+ * - gamepad2 d-pad down: stow
  *
  * Notes:
- * - Current FlowerSubsystem is state-only placeholder logic in Phase 1/2
- * - Telemetry reports intended state changes even before hardware commands are added
+ * - Servo position 0.0 is stowed; position 1.0 is deployed
+ * - Scoring behavior is not implemented yet
  *
  * Safety notes:
  * - After wiring real hardware, verify travel limits before running full-range motion
@@ -34,22 +32,26 @@ public class TestFlower extends LinearOpMode {
     public void runOpMode() {
         Robot robot = new Robot(hardwareMap);
         FlowerSubsystem flower = robot.getFlower();
+        robot.configureFlower();
+        boolean lastDeploy = false;
+        boolean lastStow = false;
 
         telemetry.addLine("Flower test ready");
-        telemetry.addLine("A: deploy, B: score, X: retract");
+        telemetry.addLine("Gamepad 2 D-pad up: deploy; down: stow");
         telemetry.update();
 
         waitForStart();
 
         while (opModeIsActive()) {
-            // One button = one clear action.
-            if (gamepad1.a) {
+            boolean deployPressed = gamepad2.dpad_up && !lastDeploy;
+            boolean stowPressed = gamepad2.dpad_down && !lastStow;
+            if (deployPressed) {
                 flower.deploy();
-            } else if (gamepad1.b) {
-                flower.score();
-            } else if (gamepad1.x) {
-                flower.retract();
+            } else if (stowPressed) {
+                flower.stow();
             }
+            lastDeploy = gamepad2.dpad_up;
+            lastStow = gamepad2.dpad_down;
 
             telemetry.addData("State", flower.getState());
             telemetry.update();

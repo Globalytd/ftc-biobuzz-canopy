@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.gytd.subsystems.VisionSubsystem;
  * @author Katriel Nakiberu
  */
 
-@TeleOp(name = "Field-Centric TeleOp", group = "TeleOp")
+//@TeleOp(name = "Field-Centric TeleOp", group = "TeleOp")
 public class FieldCentricTeleOp extends LinearOpMode {
     private Robot robot;
     private RobotHardware hardware;

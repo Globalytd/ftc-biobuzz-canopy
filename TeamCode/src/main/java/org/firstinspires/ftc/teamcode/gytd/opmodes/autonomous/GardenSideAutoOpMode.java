@@ -57,6 +57,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                     .build();
 
             telemetry.addLine(getRouteDescription());
+            telemetry.addData("Shot wait timeout (s)", RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S);
             telemetry.addLine("Verify webcam, launcher tuning, and hive clearance before running.");
             telemetry.update();
             waitForStart();
@@ -65,10 +66,8 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
             }
 
             Pose startPose = getStartPose();
-            Pose shotTarget = new Pose(
-                    startPose.x() + Math.cos(startPose.heading()) * RobotTuning.AUTO_START_FORWARD_IN,
-                    startPose.y() + Math.sin(startPose.heading()) * RobotTuning.AUTO_START_FORWARD_IN,
-                    startPose.heading());
+            Pose shotTarget = createShotTarget(startPose, getForwardHeadingRad(),
+                    RobotTuning.AUTO_START_FORWARD_IN);
             followTo(follower, shotTarget);
             State state = State.START_FORWARD;
             double stateStart = getRuntime();
@@ -126,7 +125,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                             || now - stateStart >= GardenAutoConstants.START_FORWARD_TIMEOUT_S) {
                         follower.stop();
                         follower.hold(shotTarget);
-                        shot = new ShotSequence(now, GardenAutoConstants.SHOOT_WAIT_TIMEOUT_S,
+                        shot = new ShotSequence(now, RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S,
                                 GardenAutoConstants.FIRE_DURATION_S);
                         state = State.WAIT_FOR_SHOT;
                         stateStart = now;
@@ -272,7 +271,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                 telemetry.addData("Brakes", robot.getDrive().areBrakesEngaged() ? "engaged" : "released");
                 if (state == State.WAIT_FOR_SHOT) {
                     telemetry.addData("Shot wait remaining (s)", "%.1f",
-                            Math.max(0, GardenAutoConstants.SHOOT_WAIT_TIMEOUT_S - (now - stateStart)));
+                            Math.max(0, RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S - (now - stateStart)));
                 }
                 telemetry.addData("Launcher", "%s, %.1f / %.1f rad/s",
                         launcher.getStatus(), launcher.getVelocity(), launcher.getTargetVelocity());
@@ -302,6 +301,13 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
     private static void followTo(Follower follower, Pose target) {
         Pose start = follower.pose();
         follower.follow(line(start, target).linear(start.heading(), target.heading()));
+    }
+
+    static Pose createShotTarget(Pose startPose, double forwardHeadingRad, double distanceIn) {
+        return new Pose(
+                startPose.x() + Math.cos(forwardHeadingRad) * distanceIn,
+                startPose.y() + Math.sin(forwardHeadingRad) * distanceIn,
+                forwardHeadingRad);
     }
 
     protected abstract Pose getStartPose();

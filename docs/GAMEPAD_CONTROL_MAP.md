@@ -20,10 +20,14 @@ Suggested diagram: one swimlane per OpMode, three phases per lane (INIT -> START
 
 ### START (after init loop, up to `waitForStart()`)
 - No gamepad reads.
-- Creates `Robot`, drive/intake/launcher, `robot.configureLauncherAssist()`, `PedroAutomationAssist.createRedAssist`, sets launcher default target velocity, telemetry "initialized", `waitForStart()`.
+- Creates `Robot`, drive/intake/launcher/flower, configures launcher and flower servos, creates
+  `PedroAutomationAssist.createRedAssist`, sets launcher default target velocity, telemetry
+  "initialized", `waitForStart()`.
 
 ### RUNNING (`while (opModeIsActive())`)
-Loop order: `updateAssistButtons` -> (braked ? `localizer.update` : `assist.update`) -> `updateLauncherControls` -> `updateIntakeControls` -> `updateManualDrive` -> telemetry. `robot.shutdown()` in `finally`.
+Loop order: `updateAssistButtons` -> (braked ? `localizer.update` : `assist.update`) ->
+`updateLauncherControls` -> `updateFlowerControls` -> `updateIntakeControls` ->
+`updateManualDrive` -> telemetry. `robot.shutdown()` in `finally`.
 
 **Gamepad 1 (driver)**
 
@@ -52,6 +56,11 @@ Loop order: `updateAssistButtons` -> (braked ? `localizer.update` : `assist.upda
 | B (edge) | Stop launcher |
 | X (edge) | Stop all (launcher) |
 | Y (edge) | `launcher.resetAssistServos()` |
+| D-pad up (edge) | Deploy flower to position `1.0` (`FlowerState.DEPLOYED`) |
+| D-pad down (edge) | Stow flower to position `0.0` (`FlowerState.STOWED`) |
+
+`Test: Flower` uses the same gamepad 2 D-pad controls. `FlowerState.SCORING` is reserved for
+future scoring behavior.
 
 Possible bug (unrelated to brakes): each gamepad2 bumper press steps launcher velocity **twice** - once in `LauncherSpeedControl.update(launcher, gamepad2.left_bumper, gamepad2.right_bumper)` (first line of `updateLauncherControls`) and again in the explicit `decreaseVelocityPressed` / `increaseVelocityPressed` handling below it.
 

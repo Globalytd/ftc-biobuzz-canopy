@@ -5,6 +5,19 @@ Keep entries short and factual.
 
 ---
 
+## Flower servo controls
+
+Date: 2026-12-10
+
+- Gamepad 2 D-pad up deploys the flower to position `1.0` (`FlowerState.DEPLOYED`); D-pad down
+  stows it to `0.0` (`FlowerState.STOWED`).
+- The servo is configured as `right_flower_servo` and starts stowed in `RED team Pedro` and
+  `Test: Flower`.
+- `FlowerState.SCORING` is reserved for future scoring behavior.
+- Servo travel and mechanism safety still need on-robot verification.
+
+---
+
 ## Field heading reset in TeleOp
 
 Date: 2026-12-09
@@ -25,7 +38,6 @@ The left polled and right nectar servos activate 2.5 seconds after forward launc
 starts in the Pedro TeleOps, autonomous launches, and `Test: Launcher`, and reset automatically
 5 seconds after activation. Gamepad 2 `Y` also resets the servos; stop and restart the launcher
 to rearm them. Active positions are `1.0` and reset positions are `0.0`, pending robot testing.
-The right flower servo is reserved for later.
 
 ---
 
