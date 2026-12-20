@@ -3,30 +3,19 @@ package org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoConstants;
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
+import org.firstinspires.ftc.teamcode.gytd.vision.HiveAprilTags;
 import org.junit.Test;
 
 public class TagGateTest {
     @Test
-    public void acceptsOnlyRedGardenIds() {
-        assertFalse(TagGate.acceptsId(33));
-        for (int id = 34; id <= 37; id++) {
-            assertTrue(TagGate.acceptsId(id));
+    public void gardenAutonomousUsesGardenHiveForEachAlliance() {
+        HiveAprilTags.Hive red = new GardenSideRedAutoOpMode().getGardenHive();
+        HiveAprilTags.Hive blue = new GardenSideBlueAutoOpMode().getGardenHive();
+        for (int id = 29; id <= 46; id++) {
+            assertTrue(red.contains(id) == (id >= 30 && id <= 33));
+            assertTrue(blue.contains(id) == (id >= 38 && id <= 41));
         }
-        assertFalse(TagGate.acceptsId(38));
-    }
-
-    @Test
-    public void acceptsOnlyBlueGardenIds() {
-        assertFalse(TagGate.acceptsId(41, GardenAutoConstants.BLUE_GARDEN_FIRST_TAG_ID,
-                GardenAutoConstants.BLUE_GARDEN_LAST_TAG_ID));
-        for (int id = 42; id <= 45; id++) {
-            assertTrue(TagGate.acceptsId(id, GardenAutoConstants.BLUE_GARDEN_FIRST_TAG_ID,
-                    GardenAutoConstants.BLUE_GARDEN_LAST_TAG_ID));
-        }
-        assertFalse(TagGate.acceptsId(46, GardenAutoConstants.BLUE_GARDEN_FIRST_TAG_ID,
-                GardenAutoConstants.BLUE_GARDEN_LAST_TAG_ID));
     }
 
     @Test

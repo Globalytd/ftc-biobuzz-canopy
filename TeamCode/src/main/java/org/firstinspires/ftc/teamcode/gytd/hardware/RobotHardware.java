@@ -22,6 +22,7 @@ import java.util.List;
  */
 public class RobotHardware {
     private final HardwareMap hardwareMap;
+    private final RobotTuning tuning;
     private DcMotorEx frontLeftDrive;
     private DcMotorEx frontRightDrive;
     private DcMotorEx backLeftDrive;
@@ -34,6 +35,7 @@ public class RobotHardware {
 
     public RobotHardware(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
+        this.tuning = RobotTuning.fromHardwareMap(hardwareMap);
         init();
     }
 
@@ -45,13 +47,13 @@ public class RobotHardware {
 
         // Positive axial input should move the robot forward.
         assert frontLeftDrive != null;
-        frontLeftDrive.setDirection(RobotTuning.FRONT_LEFT_DIRECTION);
+        frontLeftDrive.setDirection(tuning.frontLeftDirection);
         assert backLeftDrive != null;
-        backLeftDrive.setDirection(RobotTuning.BACK_LEFT_DIRECTION);
+        backLeftDrive.setDirection(tuning.backLeftDirection);
         assert frontRightDrive != null;
-        frontRightDrive.setDirection(RobotTuning.FRONT_RIGHT_DIRECTION);
+        frontRightDrive.setDirection(tuning.frontRightDirection);
         assert backRightDrive != null;
-        backRightDrive.setDirection(RobotTuning.BACK_RIGHT_DIRECTION);
+        backRightDrive.setDirection(tuning.backRightDirection);
 
         frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -68,8 +70,8 @@ public class RobotHardware {
         launchMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         launchMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        imu = hardwareMap.get(IMU.class, HardwareConstants.IMU_NAME);
-        IMU.Parameters parameters = new IMU.Parameters(HardwareConstants.IMU_ORIENTATION_ON_ROBOT);
+        imu = hardwareMap.get(IMU.class, tuning.imuName);
+        IMU.Parameters parameters = new IMU.Parameters(tuning.imuOrientation());
         imu.initialize(parameters);
         imu.resetYaw();
 
@@ -81,6 +83,10 @@ public class RobotHardware {
 
     public HardwareMap getHardwareMap() {
         return hardwareMap;
+    }
+
+    public RobotTuning getTuning() {
+        return tuning;
     }
 
     public DcMotorEx getFrontLeftDrive() {

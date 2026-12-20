@@ -40,6 +40,7 @@ public class BasicTeleOp extends LinearOpMode {
         intake = robot.getIntake();
 
         telemetry.addLine("Barebones TeleOp scaffold initialized");
+        telemetry.addData("Robot tuning", robot.getHardware().getTuning().name);
         telemetry.addData("Drive Backend", drive.getBackendName());
         telemetry.addData("Drive", drive.getStatus());
         telemetry.addData("Intake", intake.getStatus());

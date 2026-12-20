@@ -30,6 +30,7 @@ public abstract class LoadingSideAutoOpMode extends LinearOpMode {
             follower.setPose(start);
 
             telemetry.addData("Route", "%s to %s", getStartLocation(), getTargetLocation());
+            telemetry.addData("Robot tuning", robot.getHardware().getTuning().name);
             telemetry.addData("Starting heading (degrees)", "%.0f", Math.toDegrees(start.heading()));
             telemetry.addLine("Diagonal path: verify field-edge and obstacle clearance.");
             telemetry.update();

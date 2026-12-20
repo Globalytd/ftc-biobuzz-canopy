@@ -94,6 +94,7 @@ public class RedTeamPedroTeleOp extends LinearOpMode {
         launcher.setTargetVelocity(LauncherConstants.DEFAULT_TARGET_VELOCITY_RAD_PER_SEC);
 
         telemetry.addLine("RED team Pedro initialized");
+        telemetry.addData("Robot tuning", robot.getHardware().getTuning().name);
         telemetry.addData("Drive backend", drive.getBackendName());
         telemetry.addData("Drive status", drive.getStatus());
         telemetry.addData("Intake status", intake.getStatus());

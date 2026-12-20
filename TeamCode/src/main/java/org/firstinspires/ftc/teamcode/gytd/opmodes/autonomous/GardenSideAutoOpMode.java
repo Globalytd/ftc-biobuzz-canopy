@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.gytd.pathing.PedroFollowerFactory;
 import org.firstinspires.ftc.teamcode.gytd.robot.Robot;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherConstants;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.LauncherSubsystem;
+import org.firstinspires.ftc.teamcode.gytd.vision.HiveAprilTags;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -43,6 +44,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
         try {
             PathingConfig.setUsePedroPathing(true);
             robot = new Robot(hardwareMap);
+            RobotTuning tuning = robot.getHardware().getTuning();
             LauncherSubsystem launcher = robot.getLauncher();
             robot.configureLauncherAssist();
             launcher.setTargetVelocity(LauncherConstants.DEFAULT_TARGET_VELOCITY_RAD_PER_SEC);
@@ -57,7 +59,8 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                     .build();
 
             telemetry.addLine(getRouteDescription());
-            telemetry.addData("Shot wait timeout (s)", RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S);
+            telemetry.addData("Robot tuning", tuning.name);
+            telemetry.addData("Shot wait timeout (s)", tuning.autoShotWaitTimeoutS);
             telemetry.addLine("Verify webcam, launcher tuning, and hive clearance before running.");
             telemetry.update();
             waitForStart();
@@ -67,7 +70,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
 
             Pose startPose = getStartPose();
             Pose shotTarget = createShotTarget(startPose, getForwardHeadingRad(),
-                    RobotTuning.AUTO_START_FORWARD_IN);
+                    tuning.autoStartForwardIn);
             followTo(follower, shotTarget);
             State state = State.START_FORWARD;
             double stateStart = getRuntime();
@@ -106,7 +109,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                                 ids.append(", ");
                             }
                             ids.append(single.id);
-                            if (lastTagId < 0 && acceptsGardenTag(single.id)) {
+                            if (lastTagId < 0 && getGardenHive().contains(single.id)) {
                                 lastTagId = single.id;
                                 lastValidTagNanos = single.frameAcquisitionNanoTime;
                             }
@@ -125,7 +128,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                             || now - stateStart >= GardenAutoConstants.START_FORWARD_TIMEOUT_S) {
                         follower.stop();
                         follower.hold(shotTarget);
-                        shot = new ShotSequence(now, RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S,
+                        shot = new ShotSequence(now, tuning.autoShotWaitTimeoutS,
                                 GardenAutoConstants.FIRE_DURATION_S);
                         state = State.WAIT_FOR_SHOT;
                         stateStart = now;
@@ -271,7 +274,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
                 telemetry.addData("Brakes", robot.getDrive().areBrakesEngaged() ? "engaged" : "released");
                 if (state == State.WAIT_FOR_SHOT) {
                     telemetry.addData("Shot wait remaining (s)", "%.1f",
-                            Math.max(0, RobotTuning.AUTO_SHOT_WAIT_TIMEOUT_S - (now - stateStart)));
+                            Math.max(0, tuning.autoShotWaitTimeoutS - (now - stateStart)));
                 }
                 telemetry.addData("Launcher", "%s, %.1f / %.1f rad/s",
                         launcher.getStatus(), launcher.getVelocity(), launcher.getTargetVelocity());
@@ -322,7 +325,7 @@ public abstract class GardenSideAutoOpMode extends LinearOpMode {
 
     protected abstract String getParkLocation();
 
-    protected abstract boolean acceptsGardenTag(int id);
+    protected abstract HiveAprilTags.Hive getGardenHive();
 
     private static boolean isAtPose(Pose pose, Pose target) {
         return isAtPose(pose, target, TeleOpConstants.SHOOT_POSE_HEADING_TOLERANCE_RAD);

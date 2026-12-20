@@ -1,96 +1,86 @@
 package org.firstinspires.ftc.teamcode.gytd.subsystems;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLStatus;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.gytd.vision.VisionPipeline;
+import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
+import org.firstinspires.ftc.teamcode.gytd.vision.HiveAprilTags;
 
 /**
- * Handles camera/vision behavior for the robot.
- * In Phase 1 this stores placeholder target values for test telemetry.
+ * Provides on-demand access to the Limelight 3A. Pipelines are configured on the camera.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
 public class VisionSubsystem {
     private final HardwareMap hardwareMap;
-    private VisionPipeline pipeline;
-    private boolean isEnabled;
-
-    // Placeholder target data until VisionPortal + AprilTagProcessor is wired.
-    private int targetTagId = -1;
-    private boolean tagVisible = false;
-    private double targetBearing = 0.0;
-    private double targetRange = 0.0;
-    private double targetYaw = 0.0;
+    private Limelight3A limelight;
+    private boolean enabled;
 
     public VisionSubsystem(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
-        this.isEnabled = false;
     }
 
-    public void setPipeline(VisionPipeline pipeline) {
-        this.pipeline = pipeline;
-    }
-
-    public VisionPipeline getPipeline() {
-        return pipeline;
-    }
-
-    public void setTargetTagId(int targetTagId) {
-        this.targetTagId = targetTagId;
-    }
-
-    public int getTargetTag() {
-        return targetTagId;
-    }
-
+    /** Look up the camera only when vision is actually needed. */
     public void enable() {
-        isEnabled = true;
+        if (!enabled) {
+            if (limelight == null) {
+                limelight = hardwareMap.get(Limelight3A.class, HardwareConstants.LIMELIGHT_NAME);
+            }
+            limelight.start();
+            enabled = true;
+        }
     }
 
     public void disable() {
-        isEnabled = false;
+        if (enabled) {
+            limelight.stop();
+            enabled = false;
+        }
     }
 
     public boolean isEnabled() {
-        return isEnabled;
+        return enabled;
     }
 
-    public boolean isTagVisible() {
-        return tagVisible;
+    public boolean isConnected() {
+        return enabled && limelight.isConnected();
     }
 
-    public double getTargetBearing() {
-        return targetBearing;
+    /** Request a camera pipeline slot; true means the request was accepted, not that it is active yet. */
+    public boolean switchPipeline(int index) {
+        if (!enabled) {
+            throw new IllegalStateException("Enable vision before switching pipelines");
+        }
+        if (index < 0 || index > 9) {
+            throw new IllegalArgumentException("Limelight pipeline index must be between 0 and 9");
+        }
+        return limelight.pipelineSwitch(index);
     }
 
-    public double getTargetRange() {
-        return targetRange;
+    /** Returns the SDK result, which may be invalid or stale; callers must check both. */
+    public LLResult getLatestResult() {
+        return enabled ? limelight.getLatestResult() : null;
     }
 
-    public double getTargetYaw() {
-        return targetYaw;
+    /** Classifies an AprilTag ID independently of camera connection or result freshness. */
+    public HiveAprilTags.Hive getHiveForTag(int tagId) {
+        return HiveAprilTags.findHive(tagId);
     }
 
-    public void clearTargetData() {
-        // Reset to "no target" values.
-        tagVisible = false;
-        targetBearing = 0.0;
-        targetRange = 0.0;
-        targetYaw = 0.0;
+    public LLStatus getLimelightStatus() {
+        return enabled ? limelight.getStatus() : null;
     }
 
     public String getStatus() {
-        if (!isEnabled) {
+        if (!enabled) {
             return "disabled";
         }
-        return pipeline != null ? "active" : "ready";
+        return isConnected() ? "connected" : "waiting for Limelight";
     }
 
     public void shutdown() {
-        clearTargetData();
-        if (pipeline != null) {
-            pipeline.releaseResources();
-        }
-        isEnabled = false;
+        disable();
     }
 }

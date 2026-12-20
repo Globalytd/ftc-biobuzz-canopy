@@ -40,6 +40,7 @@ public final class PedroFollowerFactory {
     }
 
     public static Follower createTwoWheelFollower(HardwareMap hardwareMap, DriveSubsystem drive) {
+        RobotTuning tuning = drive.getHardware().getTuning();
         MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
             c.frontLeftName.set(HardwareConstants.FRONT_LEFT_DRIVE);
             c.frontRightName.set(HardwareConstants.FRONT_RIGHT_DRIVE);
@@ -55,38 +56,38 @@ public final class PedroFollowerFactory {
         });
 
         Localizer localizer = PedroTwoWheelLocalizerConstants.HAS_DEAD_WHEEL_PODS
-                ? createDeadWheelLocalizer(hardwareMap)
-                : new MecanumEncoderIMULocalizer(hardwareMap);
+                ? createDeadWheelLocalizer(hardwareMap, tuning)
+                : new MecanumEncoderIMULocalizer(hardwareMap, tuning);
         Drivetrain drivetrain = new Mecanum(hardwareMap, drivetrainConfig);
 
         ForesightConfig algorithmConfig = new ForesightConfig(c -> {
-            c.forwardTranslational.set(Controller.piecewise(Controller.proportional(RobotTuning.TRANSLATIONAL_KP))
-                    .put(RobotTuning.TRANSLATIONAL_FAR_THRESHOLD_IN, Controller.proportional(RobotTuning.TRANSLATIONAL_KP_FAR)));
-            c.strafeTranslational.set(Controller.piecewise(Controller.proportional(RobotTuning.TRANSLATIONAL_KP))
-                    .put(RobotTuning.TRANSLATIONAL_FAR_THRESHOLD_IN, Controller.proportional(RobotTuning.TRANSLATIONAL_KP_FAR)));
+            c.forwardTranslational.set(Controller.piecewise(Controller.proportional(tuning.translationalKp))
+                    .put(tuning.translationalFarThresholdIn, Controller.proportional(tuning.translationalKpFar)));
+            c.strafeTranslational.set(Controller.piecewise(Controller.proportional(tuning.translationalKp))
+                    .put(tuning.translationalFarThresholdIn, Controller.proportional(tuning.translationalKpFar)));
             c.coast.set(Controller.proportionalFeedforward(0.0));
             c.brake.set(Controller.proportionalFeedforward(0.0));
 
-            c.headingFeedback.set(Controller.proportional(RobotTuning.HEADING_KP));
+            c.headingFeedback.set(Controller.proportional(tuning.headingKp));
             c.headingBrakeCoefficients.set(Vector2D.cartesian(0.0, 0.0));
             c.linearBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
             c.quadraticBrakeCoefficients.set(Matrix.diag(0.0, 0.0));
 
-            c.maxAchievableForwardVelocity.set(RobotTuning.MAX_FORWARD_VELOCITY_IN_PER_S);
-            c.maxAchievableStrafeVelocity.set(RobotTuning.MAX_STRAFE_VELOCITY_IN_PER_S);
-            c.naturalForwardDeceleration.set(RobotTuning.FORWARD_DECELERATION_IN_PER_S2);
-            c.naturalStrafeDeceleration.set(RobotTuning.STRAFE_DECELERATION_IN_PER_S2);
+            c.maxAchievableForwardVelocity.set(tuning.maxForwardVelocityInPerS);
+            c.maxAchievableStrafeVelocity.set(tuning.maxStrafeVelocityInPerS);
+            c.naturalForwardDeceleration.set(tuning.forwardDecelerationInPerS2);
+            c.naturalStrafeDeceleration.set(tuning.strafeDecelerationInPerS2);
         });
 
         return new Follower(localizer, drivetrain, new Foresight(algorithmConfig));
     }
 
-    private static Localizer createDeadWheelLocalizer(HardwareMap hardwareMap) {
+    private static Localizer createDeadWheelLocalizer(HardwareMap hardwareMap, RobotTuning tuning) {
         TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
             c.xPodName.set(PedroTwoWheelLocalizerConstants.X_POD_NAME);
             c.yPodName.set(PedroTwoWheelLocalizerConstants.Y_POD_NAME);
-            c.imuName.set(HardwareConstants.IMU_NAME);
-            c.imu.set(new RevHubIMU(HardwareConstants.IMU_ORIENTATION_ON_ROBOT));
+            c.imuName.set(tuning.imuName);
+            c.imu.set(new RevHubIMU(tuning.imuOrientation()));
 
             c.xPodOffset.set(PedroTwoWheelLocalizerConstants.X_POD_OFFSET_IN);
             c.yPodOffset.set(PedroTwoWheelLocalizerConstants.Y_POD_OFFSET_IN);
@@ -99,4 +100,3 @@ public final class PedroFollowerFactory {
         return new TwoWheelLocalizer(hardwareMap, localizerConfig);
     }
 }
-

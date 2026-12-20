@@ -4,6 +4,20 @@ This document is the field-location guide for BioBuzz opmode implementation.
 Use these locations as the canonical reference when naming path targets, pose constants,
 and alliance-specific shooting or parking positions.
 
+## Hive AprilTags
+
+| Hive | AprilTag IDs |
+| --- | --- |
+| Red garden / audience | 30-33 |
+| Red loading / scoring | 34-37 |
+| Blue garden / audience | 38-41 |
+| Blue loading / scoring | 42-45 |
+
+The shared mapping is in `vision/HiveAprilTags.java`. `Test: Vision` displays the hive for
+each Limelight detection; unknown IDs are labeled explicitly. The garden autonomous routines
+use this mapping with their existing webcam-based `VisionPortal`, not the Limelight.
+Confirm the tags physically on the field before using vision to gate the launcher.
+
 ## Red Alliance
 
 - Shooting position `C2` — near garden
@@ -20,7 +34,7 @@ and alliance-specific shooting or parking positions.
   facing 90°. The 12-inch limit uses estimated field-forward displacement with a 0.25-inch
   stop tolerance; physical travel depends on localization accuracy and stopping distance.
   This is an initial route: verify robot footprint and clearance around the hive base on the field.
-  It accepts a fresh AprilTag ID 34–37 from `Webcam1` (FTC's default 36h11 family),
+  It accepts a fresh AprilTag ID 30–33 from `Webcam1` (FTC's default 36h11 family),
   and only runs the launcher while the tag is visible and the shooting pose is stable. It
   switches from Pedro pose hold to encoder-based drive brakes before spinning the launcher;
   if the pose or tag gate is lost, it stops the launcher and resumes Pedro pose hold.
@@ -32,7 +46,7 @@ and alliance-specific shooting or parking positions.
   Set the maximum shooting wait for both alliances with `AUTO_SHOT_WAIT_TIMEOUT_S` in
   `RobotTuning` (default 15 seconds). This is a maximum, not a fixed delay from Start: the
   waypoint route begins sooner if shooting completes. The camera name is in `HardwareConstants`;
-  IDs, other timings, and route poses are in `GardenAutoConstants`. Check the camera
+  IDs are in `HiveAprilTags`; other timings and route poses are in `GardenAutoConstants`. Check the camera
   view and tag family, tune the launcher, and verify the full route and timings on the robot.
   The turn uses the shared Pedro heading controller; verify its tuning if the robot cannot turn.
   The initial turn accepts up to 9° of heading error; shooting still requires the existing 6°
@@ -66,7 +80,7 @@ and alliance-specific shooting or parking positions.
   The diagonal path has no obstacle avoidance and approaches the field edge: verify robot
   footprint, localization and clearance on the field before use.
 - `Garden side` autonomous starts at `D6` facing `A` (Pedro heading 180°), turns in place
-  to face row 1 (270°), then searches up to 12 inches forward for a fresh AprilTag ID 42–45
+  to face row 1 (270°), then searches up to 12 inches forward for a fresh AprilTag ID 38–41
   from `Webcam1`. It uses the center of F4 as a waypoint on its way to the center of `F2`,
   mirroring the red garden route. Verify the camera view, hive clearance, route, and launcher
   tuning on the robot before running it in a match.

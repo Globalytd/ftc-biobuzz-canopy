@@ -379,8 +379,8 @@ public class TestImuLocalizerTuner extends LinearOpMode {
         TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
             c.xPodName.set(HardwareConstants.FRONT_LEFT_DRIVE);
             c.yPodName.set(HardwareConstants.FRONT_RIGHT_DRIVE);
-            c.imuName.set(HardwareConstants.IMU_NAME);
-            c.imu.set(new RevHubIMU(HardwareConstants.IMU_ORIENTATION_ON_ROBOT));
+            c.imuName.set(drive.getHardware().getTuning().imuName);
+            c.imu.set(new RevHubIMU(drive.getHardware().getTuning().imuOrientation()));
 
             c.xPodOffset.set(-0.005);
             c.yPodOffset.set(+0.005

@@ -4,7 +4,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.GardenAutoConstants;
-import org.firstinspires.ftc.teamcode.gytd.opmodes.autonomous.util.TagGate;
+import org.firstinspires.ftc.teamcode.gytd.vision.HiveAprilTags;
 
 /**
  * Blue Garden: at D6, read the tag and shoot (or time out), then park at F2 via F4.
@@ -44,8 +44,7 @@ public class GardenSideBlueAutoOpMode extends GardenSideAutoOpMode {
     }
 
     @Override
-    protected boolean acceptsGardenTag(int id) {
-        return TagGate.acceptsId(id, GardenAutoConstants.BLUE_GARDEN_FIRST_TAG_ID,
-                GardenAutoConstants.BLUE_GARDEN_LAST_TAG_ID);
+    protected HiveAprilTags.Hive getGardenHive() {
+        return HiveAprilTags.Hive.BLUE_GARDEN_AUDIENCE;
     }
 }

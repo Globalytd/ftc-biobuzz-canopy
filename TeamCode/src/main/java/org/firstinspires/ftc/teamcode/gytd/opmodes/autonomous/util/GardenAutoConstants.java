@@ -8,11 +8,6 @@ import com.pedropathing.math.Pose;
  * @author Katriel Nakiberu
  */
 public final class GardenAutoConstants {
-    public static final int RED_GARDEN_FIRST_TAG_ID = 34;
-    public static final int RED_GARDEN_LAST_TAG_ID = 37;
-    public static final int BLUE_GARDEN_FIRST_TAG_ID = 42;
-    public static final int BLUE_GARDEN_LAST_TAG_ID = 45;
-
     public static final Pose RED_START = new Pose(60.0, 12.0, 0.0);
     public static final Pose BLUE_START = new Pose(84.0, 132.0, Math.toRadians(180.0));
     public static final double SEARCH_DISTANCE_IN = 12.0;
