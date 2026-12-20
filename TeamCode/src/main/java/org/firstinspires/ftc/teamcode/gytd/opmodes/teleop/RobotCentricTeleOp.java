@@ -43,6 +43,7 @@ public class RobotCentricTeleOp extends LinearOpMode {
         vision = robot.getVision();
 
         telemetry.addLine("Robot-Centric TeleOp initialized");
+        telemetry.addData("Robot tuning", robot.getHardware().getTuning().name);
         telemetry.addData("Drive Backend", drive.getBackendName());
         telemetry.addData("Drive", drive.getStatus());
         telemetry.addData("Intake", intake.getStatus());

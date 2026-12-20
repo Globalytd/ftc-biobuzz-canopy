@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.gytd.hardware.RobotHardware;
  * Configuration required on the Control Hub Robot Configuration:
  * - Drive motors named front_left_drive, front_right_drive, back_left_drive, back_right_drive
  * - Intake motor named intake_motor
- * - IMU named imu
+ * - IMU named imu_fixed or imu_turret for the corresponding robot
  *
  * Controls:
  * - gamepad1 dpad_up: move to next test stage
@@ -43,6 +43,7 @@ public class HardwareTest extends LinearOpMode {
         hardware = new RobotHardware(hardwareMap);
 
         telemetry.addLine("=== HARDWARE TEST MODE ===");
+        telemetry.addData("Robot tuning", hardware.getTuning().name);
         telemetry.addLine("Drive Motors: Front Left, Front Right, Back Left, Back Right");
         telemetry.addLine("Intake Motor: Intake mechanism control");
         telemetry.addLine("IMU Sensor: Yaw angle reading");
@@ -193,4 +194,3 @@ public class HardwareTest extends LinearOpMode {
         }
     }
 }
-

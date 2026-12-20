@@ -1,59 +1,85 @@
 package org.firstinspires.ftc.teamcode.gytd.test;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.gytd.robot.Robot;
+import org.firstinspires.ftc.teamcode.gytd.hardware.HardwareConstants;
 import org.firstinspires.ftc.teamcode.gytd.subsystems.VisionSubsystem;
+import org.firstinspires.ftc.teamcode.gytd.vision.HiveAprilTags;
 
 /**
- * Vision subsystem bring-up test focused on enable/telemetry flow.
- * Use this OpMode to confirm the vision subsystem lifecycle while AprilTag processing is still pending.
- *
- * Configuration required on the Control Hub Robot Configuration:
- * - For current placeholder telemetry: no camera is required
- * - For future AprilTag integration: add a webcam with the exact name used by VisionSubsystem wiring
- *
- * Controls:
- * - No gamepad controls are required for this test
- *
- * Notes:
- * - Telemetry values for tag ID/range/bearing/yaw are placeholders until AprilTag wiring is implemented
- * - This test still verifies that the subsystem can be enabled, updated, and shutdown safely
- *
- * Safety notes:
- * - Keep this test disabled during a match; it is for pit diagnostics and bring-up
+ * Limelight bring-up test. Configure the camera and its pipelines before running.
+ * D-pad left/right selects a slot; A requests the selected pipeline.
+ * This OpMode does not initialize or move any robot mechanisms.
  * @author Daniel Musigire
  * @author Katriel Nakiberu
  */
-
-//@TeleOp(name = "Test: Vision", group = "Test")
+@TeleOp(name = "Test: Vision", group = "Test")
 public class TestVision extends LinearOpMode {
     @Override
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap);
-        VisionSubsystem vision = robot.getVision();
+        VisionSubsystem vision = new VisionSubsystem(hardwareMap);
+        int selectedPipeline = 0;
+        boolean lastLeft = false;
+        boolean lastRight = false;
+        boolean lastA = false;
+        String switchResult = "No request sent";
 
-        vision.enable();
+        try {
+            vision.enable();
+            while (opModeInInit() || opModeIsActive()) {
+                if (gamepad1.dpad_left && !lastLeft) {
+                    selectedPipeline = Math.max(0, selectedPipeline - 1);
+                }
+                if (gamepad1.dpad_right && !lastRight) {
+                    selectedPipeline = Math.min(9, selectedPipeline + 1);
+                }
+                if (gamepad1.a && !lastA) {
+                    switchResult = vision.switchPipeline(selectedPipeline)
+                            ? "Request accepted; check active pipeline"
+                            : "Request failed; check connection";
+                }
+                lastLeft = gamepad1.dpad_left;
+                lastRight = gamepad1.dpad_right;
+                lastA = gamepad1.a;
 
-        telemetry.addLine("Vision test ready");
-        telemetry.addLine("AprilTag integration is a Phase 3 task");
-        telemetry.update();
+                telemetry.addData("Camera", HardwareConstants.LIMELIGHT_NAME);
+                telemetry.addData("Vision", vision.getStatus());
+                telemetry.addLine("D-pad left/right: select pipeline; A: request switch");
+                telemetry.addData("Selected pipeline", selectedPipeline);
+                telemetry.addData("Switch", switchResult);
 
-        waitForStart();
+                LLStatus status = vision.getLimelightStatus();
+                if (vision.isConnected() && status != null) {
+                    telemetry.addData("Active pipeline", "%d (%s)",
+                            status.getPipelineIndex(), status.getPipelineType());
+                    telemetry.addData("Camera FPS", "%.1f", status.getFps());
+                }
 
-        while (opModeIsActive()) {
-            // These values are placeholders now and will become real after AprilTag wiring.
-            telemetry.addData("Vision Status", vision.getStatus());
-            telemetry.addData("Tag ID", vision.getTargetTag());
-            telemetry.addData("Range", vision.getTargetRange());
-            telemetry.addData("Bearing", vision.getTargetBearing());
-            telemetry.addData("Yaw", vision.getTargetYaw());
-            telemetry.addData("Visible", vision.isTagVisible());
-            telemetry.update();
-            idle();
+                LLResult result = vision.getLatestResult();
+                if (result != null && result.isValid() && vision.isConnected()) {
+                    telemetry.addData("Result age (ms)", result.getStaleness());
+                    telemetry.addData("Target offset (deg)", "X %.2f, Y %.2f",
+                            result.getTx(), result.getTy());
+                    telemetry.addData("Target area (%)", "%.2f", result.getTa());
+                    for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                        HiveAprilTags.Hive hive = vision.getHiveForTag(tag.getFiducialId());
+                        telemetry.addData("AprilTag " + tag.getFiducialId(),
+                                "%s; X %.2f, Y %.2f deg",
+                                hive == null ? "Unknown hive" : hive.getLabel(),
+                                tag.getTargetXDegrees(), tag.getTargetYDegrees());
+                    }
+                } else {
+                    telemetry.addLine("No valid target result (or camera disconnected)");
+                }
+                telemetry.update();
+                idle();
+            }
+        } finally {
+            vision.shutdown();
         }
-
-        robot.shutdown();
     }
 }

@@ -94,6 +94,22 @@ If the device is not detected:
 5. Ensure the correct robot configuration is configured in the FTC settings.
 6. Verify the device sees the motors, servos, IMU, and sensors under the configured hardware map.
 
+### Robot-specific tuning
+
+Name the configured IMU `imu_fixed` on the fixed-launch robot or `imu_turret` on the
+turret-launch robot. Configure exactly one of these names; OpModes that initialize the robot
+will fail rather than guess if neither or both are present. The old name `imu` must be changed.
+
+The two profiles are in `TeamCode\src\main\java\org\firstinspires\ftc\teamcode\gytd\config\RobotTuning.java`.
+They initially contain the same pre-existing values, not independently measured calibrations.
+Update the appropriate profile's motor directions, IMU mounting, Pedro gains, velocity and
+deceleration limits, and autonomous settings for each physical robot. Check the displayed
+`Robot tuning` in `Test: Hardware` before running; verify motor directions and IMU mounting
+with the robot safely supported, and tune Pedro before using autonomous paths. Other localizer
+calibration constants remain shared and must also be verified for each robot.
+
+Selecting the turret profile does not implement turret control or automatic aiming.
+
 ---
 
 ## 6) Verify the robot code before match use
@@ -113,6 +129,34 @@ Check the following:
 - all sensors respond normally
 - the robot does not drift unexpectedly
 - no OpMode crashes on init or start
+
+### Limelight 3A vision bring-up
+
+1. Connect the Limelight 3A to a computer with a USB data cable. Open the Limelight
+   Hardware Manager or `http://limelight.local:5801`. Set the team number in Settings,
+   restart the vision client, and configure a pipeline (for example, an AprilTag
+   pipeline in slot 0 with the correct tag family). See the
+   [Limelight 3A quick-start](https://docs.limelightvision.io/docs/docs-limelight/getting-started/limelight-3a).
+2. Connect the Limelight to a blue USB 3.0 port on the Control Hub. In the Driver Station's
+   Robot Configuration, scan for the Ethernet device, name it `limelight`, and save and
+   activate the configuration. The name must match `LIMELIGHT_NAME` in `HardwareConstants`.
+3. Select `Test: Vision` and press INIT. This test needs only the configured Limelight;
+   it does not initialize or move the drive, intake, or launcher. Telemetry is available
+   in INIT and after START. A missing configured device causes initialization to fail.
+4. Confirm the status is connected and the FPS and active pipeline appear. Use gamepad 1
+   D-pad left/right to select a pipeline slot and A to request it. Verify the *active*
+   pipeline changes; an accepted request does not guarantee that the switch is complete.
+   Pipeline contents must be configured in the Limelight web interface first.
+5. Point the camera at a suitable target. Check the target offsets and, for an AprilTag
+   pipeline, the detected IDs and hive labels. IDs outside the four BioBuzz hive groups
+   are labeled `Unknown hive`. Cover or remove the target and confirm it is no longer
+   reported. Watch the result age: valid results can still be stale, so do not use this
+   diagnostic telemetry as a control or safety signal without a freshness check.
+
+The subsystem exposes raw Limelight results; calibrated range, target yaw, field pose, and
+automatic aiming are not implemented. Garden-side autonomous currently uses a separate
+`VisionPortal` with `Webcam1`; it has **not** been migrated and still requires that webcam.
+Do not run it assuming the Limelight is providing its AprilTag gate.
 
 ---
 
@@ -169,4 +213,3 @@ Set-Location "C:\Users\DanielMusigire\AndroidStudioProjects\FTC\BioBuzz"
 adb devices
 adb install -r "C:\Users\DanielMusigire\AndroidStudioProjects\FTC\BioBuzz\TeamCode\build\outputs\apk\debug\TeamCode-debug.apk"
 ```
-

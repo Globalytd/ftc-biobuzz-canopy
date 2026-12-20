@@ -54,20 +54,20 @@ public class MecanumEncoderIMULocalizer implements Localizer {
     private double headingOffsetRad = 0.0;
     private double previousHeadingRad = 0.0;
 
-    public MecanumEncoderIMULocalizer(HardwareMap hardwareMap) {
+    public MecanumEncoderIMULocalizer(HardwareMap hardwareMap, RobotTuning tuning) {
         frontLeft = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.FRONT_LEFT_DRIVE));
         frontRight = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.FRONT_RIGHT_DRIVE));
         backLeft = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.BACK_LEFT_DRIVE));
         backRight = new Encoder(hardwareMap.get(DcMotorEx.class, HardwareConstants.BACK_RIGHT_DRIVE));
 
         // Encoder signs follow the configured drive motor directions.
-        frontLeft.setDirection(encoderDirection(RobotTuning.FRONT_LEFT_DIRECTION));
-        frontRight.setDirection(encoderDirection(RobotTuning.FRONT_RIGHT_DIRECTION));
-        backLeft.setDirection(encoderDirection(RobotTuning.BACK_LEFT_DIRECTION));
-        backRight.setDirection(encoderDirection(RobotTuning.BACK_RIGHT_DIRECTION));
+        frontLeft.setDirection(encoderDirection(tuning.frontLeftDirection));
+        frontRight.setDirection(encoderDirection(tuning.frontRightDirection));
+        backLeft.setDirection(encoderDirection(tuning.backLeftDirection));
+        backRight.setDirection(encoderDirection(tuning.backRightDirection));
 
-        imu = new RevHubIMU(HardwareConstants.IMU_ORIENTATION_ON_ROBOT);
-        imu.initialize(hardwareMap, HardwareConstants.IMU_NAME);
+        imu = new RevHubIMU(tuning.imuOrientation());
+        imu.initialize(hardwareMap, tuning.imuName);
 
         timer = new Timer();
         reset();
@@ -157,4 +157,3 @@ public class MecanumEncoderIMULocalizer implements Localizer {
         return a;
     }
 }
-
